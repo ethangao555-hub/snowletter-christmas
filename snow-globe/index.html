@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>冬日水晶球</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#254567,#10182e 70%);color:#e9f5ff;font:16px system-ui,sans-serif}main{text-align:center;padding:24px}h1{font-weight:500;letter-spacing:.2em;margin:12px 0}p{color:#b9cde2}.globe{position:relative;width:min(72vw,340px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid #a9d9ee88;background:linear-gradient(#14233e,#43738b);box-shadow:inset 12px 12px 30px #c9eeff33,0 0 50px #79bce633;margin:30px auto 0}.hill{position:absolute;bottom:-22%;left:-15%;width:130%;height:43%;border-radius:50%;background:#e0f1fb}.tree{position:absolute;bottom:17%;left:50%;transform:translateX(-50%);width:40%;height:53%;background:linear-gradient(90deg,#126453,#36a584,#126453);clip-path:polygon(50% 0,79% 38%,65% 38%,92% 68%,75% 68%,100% 100%,0 100%,25% 68%,8% 68%,35% 38%,21% 38%)}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.base{height:30px;width:min(57vw,270px);margin:-7px auto 20px;border-radius:10px 10px 18px 18px;background:linear-gradient(#c29a63,#73502e);box-shadow:0 12px 25px #0005}button{background:#c6e7ff;color:#15283e;border:0;border-radius:30px;padding:12px 26px;font:inherit;cursor:pointer}button:focus-visible{outline:3px solid white;outline-offset:4px}
+</style>
+<main><h1>冬日水晶球</h1><p>把一场小雪装进口袋</p><div class="globe"><div class="hill"></div><div class="tree"></div><canvas></canvas></div><div class="base"></div><button id="shake">摇一摇</button><p id="message" aria-live="polite">静静欣赏这场雪</p></main>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let flakes=Array.from({length:85},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2,v:.015+Math.random()*.045}));
+let last=0,wind=0;
+function draw(t){const dt=Math.min((t-last)/1000||0,.05);last=t;const size=canvas.clientWidth||320;if(canvas.width!==size){canvas.width=size;canvas.height=size}ctx.clearRect(0,0,size,size);wind*=Math.pow(.25,dt);ctx.fillStyle='#fff';for(const f of flakes){if(!reduced){f.y+=f.v*dt;f.x+=(Math.sin(t/900+f.r)*.012+wind)*dt;if(f.y>1){f.y=0;f.x=Math.random()}f.x=(f.x+1)%1}ctx.beginPath();ctx.arc(f.x*size,f.y*size,f.r,0,Math.PI*2);ctx.fill()}requestAnimationFrame(draw)}requestAnimationFrame(draw);
+document.querySelector('#shake').onclick=()=>{wind=1.5;for(const f of flakes){f.y=Math.random();f.x=Math.random()}document.querySelector('#message').textContent='雪花飞舞，祝你冬日快乐！'};
+</script></html>
