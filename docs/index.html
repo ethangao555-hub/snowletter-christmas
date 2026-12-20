@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>报价工坊 · 交互演示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f3;color:#203b36;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}nav{background:#153d36;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}nav b{font-size:21px}main{max-width:1050px;margin:auto;padding:30px 4% 60px}.tag{font-size:11px;letter-spacing:.16em;color:#397b68;font-weight:bold}h1{font-size:clamp(30px,5vw,52px);line-height:1.15;margin:8px 0;letter-spacing:-.04em}h2{font-size:20px;margin:0 0 12px}p{color:#567068;margin:8px 0 16px}.card{background:white;border:1px solid #d5e1da;border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 4px 18px #163c3109}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap}button{font:inherit;border:1px solid #b8cec3;background:white;color:#245547;border-radius:9px;padding:9px 15px;cursor:pointer}button.active,button.primary{background:#087963;color:white;border-color:#087963}nav button{background:#ffffff18;color:white;border-color:#ffffff44}nav button.active{background:#c1f1d8;color:#153d36}label{display:block;font-size:13px;font-weight:600;margin:10px 0}input,textarea,select{display:block;width:100%;font:inherit;padding:10px;border:1px solid #cbdad2;border-radius:8px;margin-top:5px;color:#203b36;background:white}textarea{min-height:85px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pill{background:#e1f2e7;color:#22644f;border-radius:18px;padding:4px 10px;font-size:12px}.record{border-top:1px solid #d8e5dd;padding:18px 0}.pre{white-space:pre-wrap;overflow-wrap:anywhere}.amount{font-size:30px;color:#087963;font-weight:650}.muted{font-size:12px;color:#62786e}.api{background:#17382f;color:#e0f5e8;padding:16px;border-radius:12px;font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.log{max-height:250px;overflow:auto}.notice{border-left:3px solid #4a9477;padding:8px 14px;background:#e3eee6;font-size:13px}.error{color:#a13f28}@media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:16px}}
+</style>
+<nav><b>▤ 报价工坊</b><div class="tabs" id="tabs"></div></nav>
+<main><div class="notice">交互演示 · 数据仅保存在当前浏览器。两个角色共享本机演示数据，无需登录。</div><div id="app"></div>
+<section class="card"><h2>接口说明</h2><p>以下为正式后端的接口设计。此页面使用浏览器内的模拟接口，调用记录显示在下方。</p>
+<div class="api">用户接口
+POST /api/request        提交需求
+GET  /api/q/{link}       查看专属报价
+POST /api/accept/{link}  确认报价
+
+管理员接口
+GET  /api/admin          查询需求列表
+POST /api/admin/{link}   发布报价</div>
+<h2 style="margin-top:18px">模拟调用记录</h2><div class="api log" id="log">等待操作</div></section>
+<button id="reset">重置演示数据</button></main>
+<script>
+const app=document.getElementById('app'),tabs=document.getElementById('tabs'),key='quote-demo-v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY'}).format(n||0);
+const seed=()=>[{link:'demo-001',name:'林女士',contact:'lin@example.com',package:'品牌设计',request:'为新开咖啡店设计品牌标志和菜单，希望两周内交付。',status:'待报价',amount:null,note:''}];
+let rows;try{rows=JSON.parse(localStorage.getItem(key))||seed()}catch{rows=seed()}
+let role='client',current='',logs=[];
+function save(){localStorage.setItem(key,JSON.stringify(rows))}
+function api(method,path,data){
+ let result;
+ if(method==='POST'&&path==='/api/request'){
+  if(!data.name||!data.contact||!data.request)throw Error('请填写完整资料');
+  let link='demo-'+Date.now().toString(36);rows.unshift({...data,link,status:'待报价',amount:null,note:''});result={link};
+ }else if(method==='GET'&&path==='/api/admin')result=rows;
+ else if(method==='GET'&&path.startsWith('/api/q/'))result=rows.find(r=>r.link===path.slice(7));
+ else if(method==='POST'&&path.startsWith('/api/admin/')){
+  let r=rows.find(r=>r.link===path.slice(11));if(!r||r.status==='已确认')throw Error('无法修改报价');
+  r.amount=data.amount;r.note=data.note;r.status='待确认';result={ok:true};
+ }else if(method==='POST'&&path.startsWith('/api/accept/')){
+  let r=rows.find(r=>r.link===path.slice(12));if(!r||r.status!=='待确认')throw Error('当前无法确认');
+  r.status='已确认';result={ok:true};
+ }
+ if(!result)throw Error('记录不存在');save();logs.unshift(new Date().toLocaleTimeString()+'  '+method+' '+path+'  →  200');document.getElementById('log').textContent=logs.slice(0,20).join('\n');return result;
+}
+function go(r,link=''){role=r;current=link;render()}
+function render(){
+ tabs.innerHTML=['client','admin'].map((r,i)=>`<button class="${role===r||r==='client'&&role==='quote'?'active':''}" data-role="${r}">${i?'管理员后台':'客户入口'}</button>`).join('');
+ tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.role));
+ if(role==='client'){
+ app.innerHTML=`<div class="tag">CLIENT PORTAL</div><h1>提交项目需求</h1><p>填写项目资料，体验从提交到确认报价的完整流程。</p>
+ <form class="card" id="request"><h2>客户需求单</h2><div class="grid"><label>称呼<input name="name" required placeholder="例如 王先生"></label><label>联系方式<input name="contact" required placeholder="邮箱或微信"></label></div>
+ <label>服务类型<select name="package"><option>品牌设计</option><option>摄影制作</option><option>社交媒体设计</option><option>自定义项目</option></select></label>
+ <label>项目需求<textarea name="request" required placeholder="描述交付内容、预算和时间"></textarea></label><button class="primary">提交需求</button></form>`;
+ document.getElementById('request').onsubmit=e=>{e.preventDefault();let r=api('POST','/api/request',Object.fromEntries(new FormData(e.target)));go('quote',r.link)};
+ }else if(role==='admin'){
+ let list=api('GET','/api/admin');
+ app.innerHTML=`<div class="tag">ADMIN WORKSPACE</div><h1>客户需求后台</h1><p>选择需求，填写金额并发布报价。</p>
+ <div class="grid">${['待报价','待确认'].map(s=>`<div class="card"><span class="muted">${s}</span><h1>${list.filter(r=>r.status===s).length}</h1></div>`).join('')}</div>
+ <section class="card"><h2>需求列表</h2>${list.map(r=>`<article class="record"><span class="pill">${esc(r.status)}</span><h2>${esc(r.name)} · ${esc(r.package)}</h2><div class="muted">${esc(r.contact)}</div><p class="pre">${esc(r.request)}</p>
+ ${r.status==='已确认'?`<div class="amount">${money(r.amount)}</div>`:`<form data-link="${esc(r.link)}"><div class="grid"><label>报价金额（元）<input name="amount" type="number" min="0" step=".01" required value="${r.amount??''}"></label><label>交付说明<textarea name="note">${esc(r.note)}</textarea></label></div><button class="primary">发布报价</button></form>`}
+ <div class="actions" style="margin-top:12px"><button data-view="${esc(r.link)}">查看客户页面</button></div></article>`).join('')}</section>`;
+ app.querySelectorAll('form[data-link]').forEach(f=>f.onsubmit=e=>{e.preventDefault();let d=new FormData(f);api('POST','/api/admin/'+f.dataset.link,{amount:Number(d.get('amount')),note:d.get('note')});render()});
+ app.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>go('quote',b.dataset.view));
+ }else{
+ let r=api('GET','/api/q/'+current);
+ app.innerHTML=`<div class="tag">CLIENT QUOTATION</div><h1>项目报价</h1><p>客户专属报价页面</p><section class="card"><span class="pill">${esc(r.status)}</span><h2>${esc(r.package)}</h2><p class="pre">${esc(r.request)}</p>
+ ${r.amount===null?'<p>等待管理员发布报价。请切换到管理员后台完成报价。</p>':`<div class="amount">${money(r.amount)}</div><p class="pre">${esc(r.note)}</p>`}
+ <div class="actions"><button id="refresh">刷新状态</button>${r.status==='待确认'?'<button class="primary" id="accept">确认报价</button>':''}<button id="back">返回客户入口</button></div></section>`;
+ document.getElementById('refresh').onclick=render;document.getElementById('back').onclick=()=>go('client');let b=document.getElementById('accept');if(b)b.onclick=()=>{api('POST','/api/accept/'+current,{});render()};
+ }}
+document.getElementById('reset').onclick=()=>{if(confirm('清除本机演示记录并恢复示例？')){rows=seed();save();logs=[];document.getElementById('log').textContent='等待操作';go('client')}};
+render();
+</script></html>
