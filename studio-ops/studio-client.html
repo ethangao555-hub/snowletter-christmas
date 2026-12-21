@@ -16,9 +16,12 @@ let db,id;
 function read(){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
 function save(){localStorage.setItem(key,JSON.stringify(db))}
 function render(){
+ const account=sessionStorage.getItem('studio-demo-session-client');
+ const visible=account?(db?.clients||[]).filter(c=>c.account===account):db?.clients||[];
  if(!db||!db.clients.length){$('client').innerHTML='<option>请先打开管理台创建客户</option>';$('form').querySelector('button').disabled=true;return}
- $('client').innerHTML=db.clients.map(c=>`<option value="${c.id}" ${c.id==id?'selected':''}>${esc(c.name)}</option>`).join('');
+ $('client').innerHTML=visible.map(c=>`<option value="${c.id}" ${c.id==id?'selected':''}>${esc(c.name)}</option>`).join('');
  id=Number($('client').value);
+ $('client').disabled=!!account;
  $('requests').innerHTML=(db.requests||[]).filter(r=>r.client===id).map(r=>`<article class="record"><span class="tag">${esc(r.status)}</span><p class="pre">${esc(r.text)}</p>${r.amount!=null?`<div class="amount">${money(r.amount)}</div><p class="pre">${esc(r.note)}</p>`:''}${r.status==='待确认'?`<button data-accept="${r.id}">确认报价</button>`:''}</article>`).join('')||'<p>暂无需求</p>';
  $('projects').innerHTML=db.projects.filter(p=>p.client===id).map(p=>`<article class="record"><span class="tag">${esc(p.stage)}</span><h2>${esc(p.name)}</h2><p>合同金额 ${money(p.budget)} · 已收 ${money(p.paid)}</p></article>`).join('')||'<p>暂无项目</p>';
  document.querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>{db=read();let r=db.requests.find(r=>r.id==b.dataset.accept&&r.client===id);if(!r||r.status!=='待确认')return;if(!confirm('确认接受此报价？'))return;r.status='已确认';let q=db.quotes.find(q=>q.request===r.id);if(q)q.status=r.status;save();render()});
@@ -26,4 +29,4 @@ function render(){
 db=read();render();$('client').onchange=()=>{id=Number($('client').value);render()};
 $('form').onsubmit=e=>{e.preventDefault();db=read();if(!db||!id)return;let text=new FormData(e.target).get('text').trim();if(!text)return;(db.requests??=[]).push({id:Date.now(),client:id,text,status:'待处理'});save();e.target.reset();render()};
 addEventListener('storage',e=>{if(e.key===key){db=read();render()}});
-</script></html>
+</script><script src="studio-auth-demo.js"></script></html>
