@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StudioOps 客户门户</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#202c40;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}header{background:#17253b;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header b{font-size:22px}header a{color:#c5d3e8}main{max-width:900px;margin:auto;padding:28px 18px}h1{font-size:36px;margin:8px 0;letter-spacing:-.04em}h2{font-size:20px;margin:0 0 10px}p,.muted{color:#65758b}.card{background:white;border:1px solid #dce3ed;border-radius:14px;padding:20px;margin:16px 0}.tag{display:inline-block;background:#e3edff;color:#3158ac;border-radius:20px;padding:3px 10px;font-size:12px}label{display:block;font-size:13px;font-weight:600;margin:10px 0}input,textarea,select,button{font:inherit}input,textarea,select{display:block;width:100%;padding:10px;border:1px solid #ced8e5;border-radius:8px;margin-top:5px}textarea{min-height:90px}button{border:0;border-radius:9px;padding:10px 16px;background:#315fdf;color:white;cursor:pointer}.record{border-top:1px solid #dce3ed;padding:15px 0}.amount{font-size:26px;color:#315fdf;font-weight:650}.pre{white-space:pre-wrap;overflow-wrap:anywhere}.muted{font-size:12px}
+</style>
+<header><b>◈ StudioOps</b><a href="studio-ops.html">管理台演示</a></header>
+<main><div class="muted">CLIENT PORTAL / 客户门户</div><h1>项目协作空间</h1><p>提交需求，跟进项目，查看并确认报价。</p>
+<section class="card"><label>选择演示客户<select id="client"></select></label><p class="muted">仅供本地演示，客户身份由手动选择。</p></section>
+<section class="card"><h2>提交项目需求</h2><form id="form"><label>需求内容<textarea name="text" required maxlength="5000" placeholder="填写项目目标、交付内容和期望时间"></textarea></label><button>提交需求</button></form></section>
+<section class="card"><h2>我的需求与报价</h2><div id="requests"></div></section>
+<section class="card"><h2>我的项目</h2><div id="projects"></div></section></main>
+<script>
+const key='studio-ops-v1',$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY'}).format(n||0);
+let db,id;
+function read(){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
+function save(){localStorage.setItem(key,JSON.stringify(db))}
+function render(){
+ const account=sessionStorage.getItem('studio-demo-session-client');
+ const visible=account?(db?.clients||[]).filter(c=>c.account===account):db?.clients||[];
+ if(!db||!db.clients.length){$('client').innerHTML='<option>请先打开管理台创建客户</option>';$('form').querySelector('button').disabled=true;return}
+ $('client').innerHTML=visible.map(c=>`<option value="${c.id}" ${c.id==id?'selected':''}>${esc(c.name)}</option>`).join('');
+ id=Number($('client').value);
+ $('client').disabled=!!account;
+ $('requests').innerHTML=(db.requests||[]).filter(r=>r.client===id).map(r=>`<article class="record"><span class="tag">${esc(r.status)}</span><p class="pre">${esc(r.text)}</p>${r.amount!=null?`<div class="amount">${money(r.amount)}</div><p class="pre">${esc(r.note)}</p>`:''}${r.status==='待确认'?`<button data-accept="${r.id}">确认报价</button>`:''}</article>`).join('')||'<p>暂无需求</p>';
+ $('projects').innerHTML=db.projects.filter(p=>p.client===id).map(p=>`<article class="record"><span class="tag">${esc(p.stage)}</span><h2>${esc(p.name)}</h2><p>合同金额 ${money(p.budget)} · 已收 ${money(p.paid)}</p></article>`).join('')||'<p>暂无项目</p>';
+ document.querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>{db=read();let r=db.requests.find(r=>r.id==b.dataset.accept&&r.client===id);if(!r||r.status!=='待确认')return;if(!confirm('确认接受此报价？'))return;r.status='已确认';let q=db.quotes.find(q=>q.request===r.id);if(q)q.status=r.status;save();render()});
+}
+db=read();render();$('client').onchange=()=>{id=Number($('client').value);render()};
+$('form').onsubmit=e=>{e.preventDefault();db=read();if(!db||!id)return;let text=new FormData(e.target).get('text').trim();if(!text)return;(db.requests??=[]).push({id:Date.now(),client:id,text,status:'待处理'});save();e.target.reset();render()};
+addEventListener('storage',e=>{if(e.key===key){db=read();render()}});
+</script><script src="studio-auth-demo.js"></script></html>
