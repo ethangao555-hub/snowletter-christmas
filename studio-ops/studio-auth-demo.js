@@ -17,7 +17,13 @@
   `;
   document.head.append(style);
   function accounts() {
-    try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; }
+    let saved=[];
+    try { saved=JSON.parse(localStorage.getItem(key)) || []; } catch {}
+    return [
+      {role:'client',user:'client_demo',pass:'Demo123456'},
+      {role:'admin',user:'admin_demo',pass:'Demo123456'},
+      ...saved
+    ];
   }
   function show() {
     const overlay = document.createElement('div');
@@ -28,6 +34,7 @@
       overlay.innerHTML = `<div class="box"><div style="font-size:11px;letter-spacing:.18em;color:#315fdf">STUDIOOPS · ${label}入口</div>
         <h2>${mode === 'login' ? label+'登录' : label+'注册'}</h2>
         <p>本地演示账号，仅供体验。请勿使用真实密码。</p>
+        <p>演示账号 <b>${role==='client'?'client_demo':'admin_demo'}</b><br>演示密码 <b>Demo123456</b></p>
         <div class="tabs"><button type="button" id="login-tab" class="${mode==='login'?'selected':''}">登录</button><button type="button" id="register-tab" class="${mode==='register'?'selected':''}">注册</button></div>
         <form id="auth-form"><label>账号<input name="user" required maxlength="80" autocomplete="username"></label>
         <label>密码<input name="pass" type="password" required minlength="6" autocomplete="${mode==='login'?'current-password':'new-password'}"></label>
@@ -45,7 +52,7 @@
         if(mode==='register'){
           if(existing){error.textContent='该角色账号已存在';return}
           if(pass!==f.get('confirm')){error.textContent='两次密码不一致';return}
-          list.push({role,user,pass});localStorage.setItem(key,JSON.stringify(list));
+          list.push({role,user,pass});localStorage.setItem(key,JSON.stringify(list.slice(2)));
           if(role==='client'){
             let workspace;
             try{workspace=JSON.parse(localStorage.getItem('studio-ops-v1'))}catch{}
@@ -58,6 +65,15 @@
           mode='login';draw();overlay.querySelector('#auth-error').textContent='注册完成，请登录。';return;
         }
         if(!existing||existing.pass!==pass){error.textContent='账号或密码错误';return}
+        if(role==='client'&&user==='client_demo'){
+          let workspace;
+          try{workspace=JSON.parse(localStorage.getItem('studio-ops-v1'))}catch{}
+          workspace=workspace||{clients:[],projects:[],tasks:[],quotes:[],requests:[],payments:[]};
+          if(!workspace.clients.some(c=>c.account===user)){
+            workspace.clients.push({id:Date.now(),name:'演示客户',contact:user,account:user});
+            localStorage.setItem('studio-ops-v1',JSON.stringify(workspace));
+          }
+        }
         sessionStorage.setItem(session,user);location.reload();
       };
     }
