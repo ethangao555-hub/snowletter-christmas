@@ -69,4 +69,4 @@ $('form').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(
 $('backup').onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='studio-ops-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 save();render();
 addEventListener('storage',e=>{if(e.key===key&&e.newValue){try{db=JSON.parse(e.newValue);if(!$('dialog').open)render()}catch{}}});
-</script></html>
+</script><script src="studio-auth-demo.js"></script></html>
