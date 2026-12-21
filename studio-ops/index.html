@@ -21,8 +21,8 @@ function save(){localStorage.setItem(key,JSON.stringify(db))}
 function go(p){page=p;render()}
 function render(){
  $('title').textContent=page;$('nav').innerHTML=pages.map(p=>`<button class="${p===page?'active':''}" data-page="${p}">${p}</button>`).join('');
- $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.page));
  $('nav').innerHTML+='<a href="studio-client.html" target="_blank" style="display:block;color:#c5d3e8;padding:10px;text-decoration:none">↗ 打开客户门户</a>';
+ $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.page));
  let total=db.projects.reduce((a,p)=>a+Number(p.budget),0),paid=db.projects.reduce((a,p)=>a+Number(p.paid),0);
  if(page==='总览')$('view').innerHTML=`<div class="cards">${[['客户数量',db.clients.length],['项目数量',db.projects.length],['合同金额',money(total)],['已收款',money(paid)]].map(([l,v])=>`<section class="card"><div class="muted">${l}</div><div class="metric">${v}</div></section>`).join('')}</div>
  <section class="card"><h2>项目进度</h2>${db.projects.map(p=>`<div class="task"><b>${esc(p.name)}</b> <span class="tag">${p.stage}</span><div class="muted">${esc(client(p.client))} · 已收 ${money(p.paid)} / ${money(p.budget)}</div><div class="bar"><i style="width:${Math.min(100,p.budget?p.paid/p.budget*100:0)}%"></i></div></div>`).join('')}</section>`;
