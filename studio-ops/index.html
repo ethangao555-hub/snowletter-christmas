@@ -11,7 +11,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const seed=()=>({clients:[{id:1,name:'山间咖啡',contact:'林女士'}],projects:[{id:2,name:'品牌视觉升级',client:1,budget:12800,stage:'执行中',paid:4800},{id:3,name:'新品摄影',client:1,budget:3600,stage:'待审核',paid:0}],tasks:[{id:4,name:'完成标志初稿',project:2,done:false},{id:5,name:'整理摄影清单',project:3,done:true}],quotes:[]});
 let db;try{db=JSON.parse(localStorage.getItem(key))||seed()}catch{db=seed()}
 let page='总览',editing=null;
-const pages=['总览','客户管理','项目看板','任务管理','报价管理','收款记录'];
+const pages=['总览','客户管理','项目看板','任务管理','报价管理','收款记录','客户需求'];
 const stages=['待启动','执行中','待审核','已完成'];
 const uid=()=>Date.now()+Math.floor(Math.random()*1000);
 const money=n=>new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY'}).format(n||0);
@@ -22,14 +22,21 @@ function go(p){page=p;render()}
 function render(){
  $('title').textContent=page;$('nav').innerHTML=pages.map(p=>`<button class="${p===page?'active':''}" data-page="${p}">${p}</button>`).join('');
  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+ $('nav').innerHTML+='<a href="studio-client.html" target="_blank" style="display:block;color:#c5d3e8;padding:10px;text-decoration:none">↗ 打开客户门户</a>';
  let total=db.projects.reduce((a,p)=>a+Number(p.budget),0),paid=db.projects.reduce((a,p)=>a+Number(p.paid),0);
  if(page==='总览')$('view').innerHTML=`<div class="cards">${[['客户数量',db.clients.length],['项目数量',db.projects.length],['合同金额',money(total)],['已收款',money(paid)]].map(([l,v])=>`<section class="card"><div class="muted">${l}</div><div class="metric">${v}</div></section>`).join('')}</div>
  <section class="card"><h2>项目进度</h2>${db.projects.map(p=>`<div class="task"><b>${esc(p.name)}</b> <span class="tag">${p.stage}</span><div class="muted">${esc(client(p.client))} · 已收 ${money(p.paid)} / ${money(p.budget)}</div><div class="bar"><i style="width:${Math.min(100,p.budget?p.paid/p.budget*100:0)}%"></i></div></div>`).join('')}</section>`;
  if(page==='客户管理')$('view').innerHTML=table(['客户','联系人'],db.clients.map(c=>[esc(c.name),esc(c.contact)]));
  if(page==='项目看板')$('view').innerHTML=`<div class="board">${stages.map(s=>`<section class="column"><h2>${s}</h2>${db.projects.filter(p=>p.stage===s).map(p=>`<div class="task"><b>${esc(p.name)}</b><div class="muted">${esc(client(p.client))}</div><p>${money(p.budget)}</p><select data-stage="${p.id}">${stages.map(x=>`<option ${x===s?'selected':''}>${x}</option>`).join('')}</select></div>`).join('')}</section>`).join('')}</div>`;
  if(page==='任务管理')$('view').innerHTML=table(['任务','项目','完成'],db.tasks.map(t=>[esc(t.name),esc(project(t.project)),`<input type="checkbox" data-task="${t.id}" ${t.done?'checked':''} style="width:auto">`]));
- if(page==='报价管理')$('view').innerHTML=table(['项目','金额','说明'],db.quotes.map(q=>[esc(project(q.project)),money(q.amount),esc(q.note)]));
+ if(page==='报价管理')$('view').innerHTML=table(['项目 / 客户','金额','说明','状态'],db.quotes.map(q=>[esc(q.project?project(q.project):client(q.client)),money(q.amount),esc(q.note),esc(q.status||'已创建')]));
+ if(page==='客户需求'){
+  $('view').innerHTML='<section class="card"><h2>客户提交的需求</h2><div class="actions"><button id="sync">刷新数据</button><a href="studio-client.html" target="_blank">打开客户门户</a></div>'+((db.requests||[]).map(r=>`<article class="task"><span class="tag">${esc(r.status)}</span><h2>${esc(client(r.client))}</h2><p>${esc(r.text)}</p>${r.status==='待处理'?`<label>报价金额<input type="number" min="0" step=".01" id="amt-${r.id}"></label><label>交付说明<input id="note-${r.id}"></label><button class="primary" data-publish="${r.id}">发布报价</button>`:''}</article>`).join('')||'<p>暂无客户需求</p>')+'</section>';
+  $('sync').onclick=()=>{try{db=JSON.parse(localStorage.getItem(key))||db}catch{}render()};
+  document.querySelectorAll('[data-publish]').forEach(b=>b.onclick=()=>{let r=db.requests.find(x=>x.id==b.dataset.publish),v=$('amt-'+r.id).value;if(v===''||!Number.isFinite(+v)||+v<0){alert('请填写有效金额');return}r.amount=+v;r.note=$('note-'+r.id).value;r.status='待确认';db.quotes.push({id:uid(),request:r.id,client:r.client,amount:r.amount,note:r.note,status:r.status});save();render()});
+ }
  if(page==='收款记录')$('view').innerHTML=`<section class="card"><h2>项目收款余额</h2>${table(['项目','合同金额','已收','待收'],db.projects.map(p=>[esc(p.name),money(p.budget),money(p.paid),money(Math.max(0,p.budget-p.paid))]))}</section><h2>收款明细</h2>${table(['项目','金额','日期'],(db.payments||[]).map(x=>[esc(project(x.project)),money(x.amount),esc(x.date)]))}`;
+ $('create').style.display=page==='客户需求'?'none':'';
  $('create').textContent=page==='收款记录'?'＋ 登记收款':page==='总览'?'＋ 新建项目':'＋ 新建';
  document.querySelectorAll('[data-stage]').forEach(e=>e.onchange=()=>{db.projects.find(p=>p.id==e.dataset.stage).stage=e.value;save();render()});
  document.querySelectorAll('[data-task]').forEach(e=>e.onchange=()=>{db.tasks.find(t=>t.id==e.dataset.task).done=e.checked;save();render()});
@@ -60,5 +67,6 @@ $('form').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(
  save();$('dialog').close();e.target.reset();go(editing)
 };
 $('backup').onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='studio-ops-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
-render();
+save();render();
+addEventListener('storage',e=>{if(e.key===key&&e.newValue){try{db=JSON.parse(e.newValue);if(!$('dialog').open)render()}catch{}}});
 </script></html>
