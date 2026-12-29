@@ -1,0 +1,454 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数值计算复习指南 · 数值研习室</title><meta name="description" content="数值计算复习指南，含 20 道练习题、6 个知识专题、分步解析和 MATLAB 示例。"><meta property="og:title" content="数值计算复习指南"><meta property="og:description" content="数值计算复习指南，含 20 道练习题、6 个知识专题、分步解析和 MATLAB 示例。"><meta property="og:type" content="website"><meta property="og:url" content="https://ethangao555-hub.github.io/snowletter-christmas/numerical-review/"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#6352ed"><meta name="format-detection" content="telephone=no"><style>*{box-sizing:border-box}
+:root{--bg:#f6f7fc;--card:#fff;--text:#1d2541;--muted:#717b95;--weak:#f5f6fb;--line:#e5e8f2;--accent:#604feb;--tint:#efedff;--green:#118360;--mint:#e9faf3;--red:#c74552;--rose:#fff0ef;--hero:linear-gradient(110deg,#eeeaff 0%,#efedff 48%,#deedff 100%);color-scheme:light}
+.dark{--bg:#111522;--card:#1c2233;--text:#f0f1ff;--muted:#acb6ce;--weak:#272f44;--line:#333b55;--accent:#afa4ff;--tint:#34305c;--green:#60ddba;--mint:#153e37;--red:#ff909e;--rose:#462534;--hero:linear-gradient(110deg,#302859,#243655);color-scheme:dark}
+body{margin:0;font:15px/1.7 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;cursor:pointer;padding:0;transition:background .15s,color .15s,border .15s;line-height:1.5}button:hover:not(:disabled){color:var(--accent)}button:disabled{cursor:default}.plain:disabled{opacity:.45}button:focus-visible,input:focus,textarea:focus{outline:3px solid #897aff70;outline-offset:2px}svg{flex:none;vertical-align:middle}h1,h2,h3,h4,p{margin:0}h1,h2,h3,h4{line-height:1.45}h2{font-size:23px}h3{font-size:17px;display:flex;align-items:center;gap:10px}h3 svg{color:var(--accent)}p{color:var(--muted);margin:9px 0 22px}small,.tiny,footer{font-size:13px;color:var(--muted)}
+.wrap,.top{width:min(1140px,92%);margin:auto}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.top,.bar,.facts,nav,.brand,footer{display:flex;align-items:center}.top{height:72px;justify-content:space-between}.brand{gap:12px;font-weight:750;font-size:20px;letter-spacing:.4px}.logo{filter:drop-shadow(0 3px 5px #604feb30)}
+nav{height:100%;gap:32px}nav button{position:relative;height:100%;color:var(--muted);font-weight:550}nav .active{color:var(--accent);font-weight:700}nav .active:after{content:'';position:absolute;bottom:0;width:100%;height:3px;background:var(--accent);border-radius:6px 6px 0 0}#mode{width:155px;text-align:right}.mode{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);color:var(--muted)}
+#hero{border-radius:20px;position:relative;background:var(--hero);margin:28px 0 24px;padding:34px 40px;overflow:hidden;isolation:isolate}
+#hero:before{content:'';position:absolute;inset:0;z-index:-2;background-image:linear-gradient(90deg,#726be41a 1px,transparent 1px),linear-gradient(#726be41a 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(90deg,transparent 15%,black)}
+.art{position:absolute;z-index:-1;right:0;top:0;width:60%;height:100%;mask-image:linear-gradient(90deg,transparent,black 30%)}h1{font-size:33px;letter-spacing:1px;color:#262251}.dark h1{color:var(--text)}.facts{margin-top:13px;gap:8px;font-size:14px;color:#5d6185}.dark .facts{color:var(--muted)}.facts svg{color:var(--accent)}.facts i{width:1px;height:14px;background:#9993bd66;margin:0 8px}
+main{display:grid;gap:24px;align-items:start}.study{grid-template-columns:minmax(0,1fr) 326px}.book{grid-template-columns:270px minmax(0,1fr)}.single{grid-template-columns:minmax(0,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:19px;min-width:0;box-shadow:0 3px 12px #27245004}.question,.lesson{padding:28px 32px 30px}.panel{padding:24px}.bar{gap:12px}.meta{gap:14px}.num{font-size:23px;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}.num small{font-weight:500;font-size:15px}.tag{background:var(--tint);color:var(--accent);font-size:13px;border-radius:7px;padding:3px 10px;font-weight:600}.fav,.tiny{margin-left:auto;color:var(--muted);font-size:14px}.fav.active,.fav.active:hover{color:#db9200}.fav.active svg{fill:#ffca46}
+.prompt{font-size:19px;font-weight:600;line-height:1.8;margin:22px 0 24px;overflow-wrap:anywhere}.opts{display:grid;gap:13px}
+.opt{border:1.5px solid var(--line);border-radius:12px;min-height:62px;padding:13px 17px;gap:15px;justify-content:start;text-align:left;font-size:16px;line-height:1.7}
+.opt b{width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:9px;background:var(--weak);color:var(--muted);font-size:15px;font-weight:600}.opt svg{margin-left:auto}
+.opt:hover:not(:disabled),.selected{background:var(--tint);border-color:var(--accent);color:var(--accent)}.opt.selected b{background:#6050ed;color:white}
+.controls,.endline{margin-top:26px;border-top:1px solid var(--line);padding-top:23px}.controls{gap:12px}.controls>:nth-child(2){margin-left:auto}
+.primary,.outline,.plain{font-size:14px;font-weight:550;min-height:43px;padding:9px 18px;border-radius:10px}.plain{padding:9px 0;color:var(--muted)}.view{margin-right:11px;color:var(--accent)}.primary{background:#6352ed;color:white;box-shadow:0 3px 7px #624cf022}.primary:hover:not(:disabled){background:#5040d8;color:#fff}.outline{border:1px solid var(--line)}.outline:hover:not(:disabled){border-color:var(--accent)}.endline,footer{justify-content:space-between}
+aside,.directory{position:sticky;top:16px;display:grid;gap:18px;min-width:0}.tiny{font-size:13px}.track{justify-content:space-between;font-size:14px;color:var(--muted);margin:20px 0 8px}.track strong{color:var(--accent);font-size:16px}.trackbg{height:7px;overflow:hidden;border-radius:9px;background:var(--weak)}.trackbg div{height:100%;background:linear-gradient(100deg,#6451ed,#9182ff);border-radius:9px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:22px 0}.grid button{border-radius:10px;background:var(--weak);height:41px;border:1px solid transparent;font-weight:550;font-size:14px;color:var(--muted)}
+.good,.grid .good,.good b{color:var(--green);background:var(--mint)}.bad,.grid .bad,.bad b{color:var(--red);background:var(--rose)}
+.grid button.current,.grid button.current:hover{background:#6352ed;color:#fff}.grid button:hover{border-color:var(--accent)}.legend{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.legend span{display:flex;align-items:center;gap:6px}.legend span:before{content:'';display:block;width:9px;height:9px;background:#6451ed;border-radius:3px}.legend span:nth-child(2):before{background:#43c597}.legend span:nth-child(3):before{background:#f58d92}.legend span:last-child:before{background:#dce0ed}
+.topiclink{width:100%;justify-content:space-between;text-align:left;margin-top:17px;padding:14px 16px;background:var(--weak);border-radius:11px}.topiclink small{display:block;margin-top:4px}.topiclink svg{color:var(--accent)}
+footer{margin:20px 0 28px}footer button{font-size:13px}.fields{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}.fields label{flex:1}label{font-size:14px;color:var(--muted)}input:not([type=checkbox]),textarea{padding:12px 15px;border:1px solid var(--line);border-radius:10px;display:block;width:100%;background:var(--weak);color:var(--text);margin-top:8px;font-size:16px}input{accent-color:var(--accent)}textarea{min-height:200px;resize:vertical}
+#result{scroll-margin-top:20px;margin-top:28px}.result,.hint,.lab{background:var(--tint);border-radius:13px;padding:19px 22px;line-height:1.85;margin-bottom:26px}.result.good{background:var(--mint)}.result.bad{background:var(--rose)}.result h3 svg{color:inherit}.result h3{margin-bottom:9px}.result div{margin-top:5px;color:var(--text)}
+.step{margin:20px 0 26px;overflow-wrap:anywhere}.step h4{font-size:16px;display:flex;align-items:center;gap:10px}em{font:600 13px/25px "Segoe UI",sans-serif;background:var(--tint);color:var(--accent);text-align:center;border-radius:8px;width:25px;flex:none}.body{margin:8px 0 0 35px;line-height:1.95}
+.eq,.matrix{padding:14px 18px;border-radius:10px;background:var(--weak);font:17px/1.85 "Cambria Math","Microsoft YaHei",serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.matrix{display:flex;gap:16px;align-items:center;justify-content:center}.matrix span{display:grid;gap:0 18px;padding:0 12px;text-align:center;border:2px solid;border-image:linear-gradient(currentColor 12%, transparent 12% 88%,currentColor 88%) 1;position:relative}.matrix span:before{content:'';position:absolute;inset:0 -2px;border-inline:2px solid}.matrix b{font-weight:400}
+.scroll,pre{overflow:auto}.scroll{margin:14px 0;border-radius:10px;border:1px solid var(--line)}
+table{border-collapse:collapse;font-size:14px;white-space:nowrap;text-align:center;width:100%;font-weight:400;font-variant-numeric:tabular-nums}td{padding:9px 13px}.th{font-weight:600;background:var(--weak)}tr+tr td{border-top:1px solid var(--line)}
+.hint{display:flex;gap:12px;background:#fff7e9;color:#825214;margin:24px 0}.hint svg{margin-top:4px}.dark .hint{background:#3e3223;color:#ffc582}
+pre,.codebar{background:#1d2239;color:#e3e7ff;padding:18px 22px}.codebar{display:flex;align-items:center;border-radius:12px 12px 0 0;gap:16px;font-size:14px;border-bottom:1px solid #ffffff20}.codebar button:first-child{margin-left:auto}.codebar button:hover:not(:disabled){color:#bfb7ff}pre{margin:0 0 18px;border-radius:0 0 12px 12px;font:14px/1.7 Consolas,monospace}.rubric label{display:block;margin:10px 0;color:inherit}.rubric .bar,.feedback{margin-top:15px}.feedback{color:var(--muted)}
+.directory{gap:8px}.chapter{padding:12px;border-radius:10px;justify-content:start;gap:12px;text-align:left}.directory h3{margin-bottom:12px}.chapter:hover,.row:hover{background:var(--weak)}.row{display:flex;width:100%;gap:13px;text-align:left;padding:16px 8px;border-bottom:1px solid var(--line)}.row small{margin-left:auto;flex:none}.empty{text-align:center;padding:60px 0}.empty svg{color:var(--accent);margin-bottom:15px}.empty h3{justify-content:center}.lab .trackbg{margin:12px 0;background:var(--card)}#toast{background:#222943;color:#fff;position:fixed;bottom:28px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:12px 21px;z-index:5;border-radius:12px;box-shadow:0 6px 26px #20233630}
+@media(max-width:1000px){.study{grid-template-columns:minmax(0,1fr) 288px;gap:16px}.question,.lesson{padding:22px}.panel{padding:19px}.grid{gap:8px}#mode{width:auto}.controls{gap:8px}.controls button{padding-inline:10px}.controls .plain{padding-inline:0}.view{margin-right:4px}nav{gap:19px}}
+@media(max-width:820px){main.study,main.book{grid-template-columns:minmax(0,1fr)}aside,.directory{position:static}.directory{grid-template-columns:1fr 1fr}.directory h3{grid-column:1/-1}.chapter{font-size:14px;gap:7px;padding:10px 6px}.art{width:55%}.brand{font-size:17px}.top{height:64px}nav button{font-size:14px}.grid{grid-template-columns:repeat(10,1fr)}.legend{justify-content:center;gap:25px}}
+@media(max-width:680px){.top{height:auto;flex-wrap:wrap;padding-top:13px}.brand{font-size:18px;gap:8px}.logo{width:33px;height:33px}.mode{width:34px;height:34px}nav{order:3;width:100%;justify-content:space-between;gap:4px;height:50px;margin-top:3px}nav button{gap:4px;font-size:13px}nav svg{width:15px}.wrap,.top{width:93%}#hero{margin:15px 0;padding:20px;border-radius:14px}h1{font-size:23px}.art{width:52%;opacity:.56;mask-image:linear-gradient(90deg,transparent,black 85%)}.facts{gap:5px;font-size:12px;margin-top:9px}.facts i{margin:0 4px}.facts svg{width:14px}.question,.lesson,.panel{padding:18px 16px;border-radius:15px}.num{font-size:20px}.meta{gap:11px}.prompt{margin:18px 0;font-size:17px}.opt{font-size:15px;min-height:52px;padding:12px;gap:10px}.opt b{width:28px;height:28px}.opts{gap:10px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:19px;padding-top:18px}.controls button{width:100%;margin:0;font-size:14px}.controls .plain{border:1px solid var(--line)}.controls .view{grid-row:1;grid-column:1}.controls>:first-child{grid-row:2}.controls>:last-child{grid-row:2;grid-column:2}.controls .primary:nth-child(2){grid-column:1/3}.grid{grid-template-columns:repeat(5,1fr)}.legend{justify-content:space-between;gap:0}.body{margin-left:0}.eq,.matrix{font-size:16px;padding:12px}.step{margin:16px 0 23px}.row{font-size:14px;gap:7px}.row small{font-size:11px}.row .tag{padding:3px 6px}.chapter small{display:none}.result,.hint,.lab,pre,.codebar{padding:15px}footer{font-size:11px}.fields label{min-width:125px}h2{font-size:20px}}
+@media(max-width:370px){nav svg{display:none}.row small{display:none}.row{justify-content:start}.row svg{margin-left:auto}.chapter{font-size:13px}footer{flex-wrap:wrap}}.chart{border-radius:13px;background:var(--weak);padding:14px;margin:20px auto;text-align:center}.chart svg{max-width:480px}.chart small{display:block;margin:9px auto 0;max-width:480px}.chart input{padding-inline:0!important;max-width:420px;margin:auto}.retry{color:var(--accent);font-size:14px;flex:none}.single .bar .row{min-width:0}
+</style></head><body>
+<header><div class="top"><button class="brand" data-cmd="p0"><svg class="logo" width="39" height="39" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="logo" x2="1" y2="1"><stop stop-color="#8776ff"/><stop offset="1" stop-color="#5041de"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#logo)"/><path d="M7 26Q12 27 16 19T24 12Q29 12 33 18M8 30L30 9" stroke="white" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="27" cy="26" r="3.1" fill="#a9f2ff"/></svg>数值研习室</button><nav aria-label="功能导航"></nav><div id="mode"></div></div></header>
+<div class="wrap"><section id="hero"></section><main></main><footer></footer></div>
+<div id="toast" role="status" hidden></div><script>const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const pad=n=>String(n).padStart(2,'0');
+const eq=t=>'<div class="eq">'+esc(t)+'</div>';
+function mat(n,rows){return '<div class="matrix">'+n+'<span style="grid-template-columns:repeat('+rows[0].length+',1fr)">'+rows.map(row=>'<b>'+row.join('</b><b>')+'</b>').join('')+'</span></div>'}
+function table(rows,head=false){return '<div class="scroll"><table>'+rows.map((r,i)=>'<tr>'+r.map((c,j)=>'<td class="'+((head?!i:!j)?'th':'')+'">'+c+'</td>').join('')+'</tr>').join('')+'</table></div>'}
+const icons={
+book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
+edit:'M13 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M10 14l-1 3 3-1L22 6l-3-3Z',
+wrong:'M5 3h13a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2M4 19q0-2 2-2h14M10 7l5 5m0-5-5 5',
+star:'M12 2.5l3 6.1 6.8 1-4.9 4.8 1.2 6.8-6.1-3.3-6.1 3.3 1.2-6.8-4.9-4.8 6.8-1Z',
+moon:'M20.8 14.3A9 9 0 0 1 9.7 3.2a9 9 0 1 0 11.1 11.1Z',
+sun:'M12 7a5 5 0 1 0 .01 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20',
+right:'M9 5l7 7-7 7',left:'M15 5l-7 7 7 7',arrow:'M4 12h16m-6-6 6 6-6 6',
+grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',
+ok:'M4 12l5 5L20 6',no:'M6 6l12 12M18 6 6 18',
+target:'M12 3a9 9 0 1 0 .01 0M12 7a5 5 0 1 0 .01 0M12 11v2',
+bulb:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4',
+file:'M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h4',
+layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+copy:'M8 8h12v13H8zM15 4V2H3v13h2',
+down:'M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6',
+eye:'M2 12Q12-3 22 12 12 27 2 12ZM12 9a3 3 0 1 0 .01 0'
+}
+const ic=(s,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[s]}"/></svg>`;
+function artwork(){
+let p='',dots='';
+const xy=(i,j)=>[i*6.3+2*j-30,93+1.6*j+Math.sin(i*.094+j*.065)*37-81*Math.exp(-(((i-64+j*.39)/12)**2+((j-12)/17)**2))];
+function path(points){return 'M'+points.map(([x,y])=>x.toFixed(1)+' '+y.toFixed(1)).join('L')}
+for(let j=0;j<=35;j++){
+ let d=path(Array.from({length:112},(_,i)=>xy(i,j)));
+ p+='<path d="'+d+' L780 220H-40Z" fill="url(#sheet)" stroke="url(#ink)" stroke-width="'+(j%7?0.78:1.2)+'"/>';
+}
+for(let i=0;i<112;i+=1.6)p+='<path d="'+path(Array.from({length:36},(_,j)=>xy(i,j)))+'" stroke="url(#ink)" opacity=".6" stroke-width=".8" fill="none"/>';
+for(let [i,j] of [[55,7],[76,16],[32,22],[90,10]]){
+ let [x,y]=xy(i,j); dots+='<circle cx="'+x+'" cy="'+y+'" r="4.5" stroke="white" stroke-width="2" fill="#6c5cf2"/>'}
+return `<svg class="art" viewBox="0 0 650 166" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><linearGradient id="ink"><stop stop-color="#a194ff" stop-opacity="0"/><stop offset=".55" stop-color="#7358fa"/><stop offset="1" stop-color="#468ffa"/></linearGradient><linearGradient id="sheet"><stop stop-color="#adabff" stop-opacity="0"/><stop offset=".6" stop-color="#9c8aff" stop-opacity=".085"/><stop offset="1" stop-color="#8bcaff" stop-opacity=".16"/></linearGradient></defs>${p}${dots}<g fill="#7563d8" font-family="Cambria Math,serif" font-style="italic" opacity=".72"><text x="124" y="57" font-size="22">f (x)</text><text x="492" y="40" font-size="21">∑</text><text x="540" y="87" font-size="20">Ax = b</text></g></svg>`
+}
+
+const Q=[null];
+function add(topic,name,q,options,a,summary,steps,trap,code='',rubric=[]){
+ const i=Q.length; Q.push({i,topic,name,q,options,a,summary,steps,trap,code,rubric,type:i<=5?'单选题':i<=10?'填空题':i<=15?'判断题':i<=19?'应用题':'计算题',points:i<=10?3:i<=15?2:[12,11,12,11,14][i-16]})
+}
+const tf=['对','错'];
+add(0,'误差的来源','在数值计算中，截断误差指的是（　）。',
+['测量仪器不准确所造成的误差','用有限过程（如截断无穷级数、用差商近似导数）代替无限过程所引起的误差','计算机浮点数位数有限所造成的误差','用数学模型近似实际问题所造成的误差'],1,
+'用有限次运算近似一个无限过程，即使每一步算术运算都精确，方法本身仍可能带来误差。',[
+['从误差出现的环节判断','先建立模型，再测量数据，接着选择算法，最后在计算机上运算。D 属于模型误差，A 属于观测误差，B 属于截断误差，C 属于舍入误差。'],
+['用差商验证','取 f(x)=x²，精确导数 f′(1)=2。用步长 h 的前向差商近似，得到','[f(1+h)−f(1)] / h = [(1+h)²−1] / h = 2+h'],
+['看近似量与真值的差','当 h=0.01 时，差商等于 2.01，绝对误差为 0.01。只要 h 非零，代替取极限这一步就有偏差。这里的截断误差为一阶，即 O(h)。']
+],'把小数位截短属于有限精度表示问题。识别截断误差时，要找出算法用什么有限过程代替了原来的极限。');
+add(1,'Doolittle 分解条件','n 阶矩阵 A 能进行 Doolittle 三角分解（即存在唯一的单位下三角阵 L 与上三角阵 U）的充要条件是（　）。',
+['A 对称正定','A 的各阶顺序主子式均不为零','A 严格对角占优','A 的行列式不为零即可'],1,
+'按本题常用的非奇异矩阵、消元时不换行的约定，选 B。顺序主子式决定每一步主元能否用于消元。',[
+['认清顺序主子式','取 A 左上角的 k×k 方阵，其行列式记为 Δₖ，并约定 Δ₀=1。在 A=LU 中，L 的对角元全为 1，故有','Δₖ = u₁₁u₂₂⋯uₖₖ，　uₖₖ = Δₖ / Δₖ₋₁'],
+['检查充分性和必要性','各阶 Δₖ 非零，则每一步主元非零，可逐列消去下方元素，乘子唯一。反过来，非奇异的 U 对角元全非零，所以这些乘积都非零。'],
+['排除其他选项','对称正定和严格对角占优都能保证条件成立，但上三角矩阵 [[1,2],[0,1]] 也能分解，且两者都不满足。矩阵 [[0,1],[1,0]] 的行列式为 −1，首主元却为 0，故 D 不充分。']
+],'题干省略了非奇异前提。若允许 U 奇异，唯一分解只要求前 n−1 阶顺序主子式非零。例如 diag(1,0) 仍有唯一分解，此时 B 的条件偏强。');
+add(2,'严格对角占优','若线性方程组 Ax = b 的系数矩阵 A 严格对角占优，则下列说法正确的是（　）。',
+['雅可比迭代收敛，高斯-赛德尔迭代发散','雅可比迭代发散，高斯-赛德尔迭代收敛','雅可比迭代与高斯-赛德尔迭代均收敛','两种迭代法的收敛性无法判断'],2,
+'严格对角占优是这两种迭代法从任意初值收敛的充分条件。',[
+['逐行检查','以按行严格对角占优为例。每行主对角元的绝对值，都大于该行其他元素绝对值的和。','|aᵢᵢ| > Σⱼ≠ᵢ |aᵢⱼ|，　q = maxᵢ (Σⱼ≠ᵢ |aᵢⱼ| / |aᵢᵢ|) < 1'],
+['雅可比迭代','右侧全部使用上一轮的值。各分量的误差都是旧误差的线性组合，因而新误差的无穷范数至多等于旧误差无穷范数的 q 倍。'],
+['高斯-赛德尔迭代','按顺序立即使用新值。第一个分量的新误差已不超过旧误差最大值的 q 倍。后续各行用到的新、旧误差都不超过旧误差最大值，逐行同理可得相同的上界。']
+],'不严格对角占优时，仍可能收敛。此时可进一步检查对应迭代矩阵的谱半径。');
+add(3,'二分法的收敛速度','关于二分法（对分区间法）的收敛特性，下列说法正确的是（　）。',
+['二分法具有二次收敛速度','每迭代一次区间长度约缩小为原来的一半，收敛速度为线性','二分法不要求 f(x) 连续也能保证收敛','二分法的收敛速度比牛顿法更快'],1,
+'按有根区间长度或中点误差上界衡量，二分法线性收敛，缩减因子为 1/2。',[
+['先保证区间内有根','连续函数在左右端点异号，依零点定理至少存在一个根。若中点恰为根，可直接结束。'],
+['写出长度递推式','每次保留端点函数值异号的一半。初始长度为 b−a，完成 k 次二分后，','Lₖ = (b−a)/2ᵏ，　Lₖ₊₁ / Lₖ = 1/2'],
+['区别二次收敛','二次收敛通常指新误差与旧误差的平方同阶。牛顿法在光滑函数的单根附近、初值足够好时常具备这一性质。二分法每轮固定将长度减半。']
+],'中点到根的实际距离可能忽大忽小。每次严格减半的是区间长度和相应的误差上界。');
+add(4,'分段线性插值','关于分段线性插值，下列说法正确的是（　）。',
+['分段线性插值函数在整个插值区间上一阶导数处处连续','分段线性插值函数在各节点处连续，但在节点处一阶导数一般不连续','分段线性插值一定会在区间两端产生 Runge 振荡','分段线性插值与整体高次插值的精度完全相同'],1,
+'相邻线段共用一个端点，所以函数连续。两侧斜率通常不同，折点处一般不可导。',[
+['写出局部直线','在 [xᵢ,xᵢ₊₁] 内，用这两个节点的割线近似函数。代入左右端点即可还原对应函数值。','P(x) = yᵢ + (x−xᵢ)(yᵢ₊₁−yᵢ)/(xᵢ₊₁−xᵢ)'],
+['比较左右导数','连接 (0,0)、(1,1)、(2,4)。两段在 x=1 处的值都为 1，左斜率为 1，右斜率为 3，故函数连续但不可导。'],
+['分析精度和振荡','每段取值都在两端点值之间。等距节点上整体高次插值可能发生的龙格振荡并非分段线性插值的必然现象。对二阶连续可导函数，最大步长 h 下的整体误差为 O(h²)。']
+],'连续只保证左右函数值接得上。若相邻线段恰好共线，则该节点处也可导。');
+add(0,'有效数字与绝对误差限','某压力表读数的近似值 x* = 0.0314 MPa，已知其绝对误差限为 5 × 10⁻⁵ MPa，则 x* 有多少位有效数字？',null,['3'],
+'误差限恰好是小数点后第 4 位计数单位的一半，因此从首个非零数字 3 到末位 4 均有效。',[
+['找首位','将 0.0314 写为 3.14 × 10⁻²。首个非零数字 3 位于百分位，前面的零只用于定位。'],
+['找末位','若绝对误差限不超过某一位计数单位的一半，就可以保证准确到该位。','5 × 10⁻⁵ = 0.00005 = ½ × 10⁻⁴'],
+['从首位数到末位','10⁻²、10⁻³、10⁻⁴ 三个位次分别是 3、1、4。若要保证第 4 位有效，误差限须不超过 5 × 10⁻⁶。']
+],'有效数字的个数与小数位数不同。第一个非零数字之前的零不计入有效位数。');
+add(1,'矩阵的无穷范数','设二阶矩阵 A 如下，求它的无穷范数 ‖A‖∞。'+mat('A =',[[1,2],[4,5]]),null,['9'],
+'矩阵的诱导无穷范数等于最大绝对行和。',[
+['从向量范数理解','当 ‖x‖∞=1 时，每个分量绝对值至多为 1，故 Ax 的每个分量绝对值不超过对应行的绝对值之和。按最大行各元素的符号选择 x，就能取到该上界。','‖A‖∞ = maxᵢ Σⱼ |aᵢⱼ|'],
+['逐行取绝对值求和','第一行是 |1|+|2|=3，第二行是 |4|+|5|=9。两者取最大值得 9。'],
+['对照其他范数','若按列计算，最大绝对列和为 max(1+4,2+5)=7，对应矩阵 1-范数。若只取最大元素绝对值 5，则忽略了同一行元素的共同作用。']
+],'先对每个元素取绝对值，再求行和。向量的无穷范数才是直接取各分量绝对值的最大值。');
+add(3,'二分次数估计','某机械振动方程为 f(x) = x³ − 4x + 1 = 0，已知其根在区间 [1, 2] 内。用二分法求根，要求最终有根区间长度小于 0.0005，则至少需要二分多少次？（写成整数）',null,['11'],
+'从长度 1 出发，每次二分长度减半。第 11 次首次满足严格小于 0.0005。',[
+['验证起始区间','多项式连续，f(1)=−2，f(2)=1，端点异号。初始区间长度 L₀=2−1=1。'],
+['建立不等式','完成 k 次二分后，区间长度为 1/2ᵏ。','1/2ᵏ < 0.0005　⇔　2ᵏ > 2000　⇔　k > log₂2000 ≈ 10.966'],
+['用相邻整数检查','二分 10 次，长度约为 0.0009765625，仍过长。二分 11 次，长度约为 0.00048828125，符合要求。']
+],'若题目要求最终区间中点的绝对误差，才可以把区间长度再除以 2。严格小于时，等于阈值也要继续。');
+add(3,'不动点迭代','取不动点迭代格式 xₖ₊₁ = (xₖ + 2)/3，取初值 x₀ = 0，则二次迭代后 x₂ 等于多少？',null,['8/9'],
+'把上一轮计算出的数代入同一个函数两次，初值本身不计作迭代。',[
+['第一次代入','令 φ(x)=(x+2)/3，从 x₀=0 开始。','x₁ = φ(0) = (0+2)/3 = 2/3'],
+['第二次代入','保留分数，避免提前舍入。','x₂ = φ(2/3) = (2/3+2)/3 = 8/9'],
+['用误差递推验证','解 x=φ(x) 得不动点 1。因为 xₖ₊₁−1=(xₖ−1)/3，从 x₀−1=−1 出发可得 xₖ=1−(1/3)ᵏ。代入 k=2 也得 8/9。']
+],'题目只要求第二次的近似值。极限值 1 与有限次迭代值要区分。');
+add(4,'一阶与二阶差商','已知某材料拉伸试验数据点 (1, 1)、(2, 3)、(4, 9)，在构造差商表时，求一阶差商 f[x₀,x₁] 和二阶差商 f[x₀,x₁,x₂]。',null,['2','1/3'],
+'一阶差商是相邻两点的斜率。二阶差商用两个一阶差商之差除以首尾节点间距。',[
+['求两个一阶差商','以 x₀=1、x₁=2、x₂=4 为序，相邻两段的长度分别是 1 和 2。','f[x₀,x₁] = (3−1)/(2−1) = 2\nf[x₁,x₂] = (9−3)/(4−2) = 3'],
+['求二阶差商','这次差商涉及三个节点，分母取最右端与最左端之差。','f[x₀,x₁,x₂] = (3−2)/(4−1) = 1/3'],
+['代回牛顿插值式','取各阶差商的首项作为系数。代入 x=4 得 1+6+2=9，与第三个数据点吻合。','P₂(x) = 1 + 2(x−1) + (x−1)(x−2)/3']
+],'节点间隔不相等，不能只减函数值。每一级差商都要除以当前所跨节点的总距离。');
+add(0,'截断误差与舍入误差','截断误差与舍入误差是数值计算中两类不同来源的误差。前者由方法本身的近似（如截断无穷级数）引起，后者由计算机字长有限引起。',tf,0,'方法的近似和数字的有限精度表示会分别引入误差。',[
+['截断误差','用 1+x+x²/2 近似 eˣ，省略了三次项及后面的无穷多项。即使精确计算这个多项式，通常仍和 eˣ 有差异。'],
+['舍入误差','十进制只有 4 位有效数字时，1/3 只能记作 0.3333，精确值和存储值之间相差约 0.00003333。'],
+['两种误差可能相互制约','前向差商的截断误差随 h 减小而减小，但相近函数值相减会损失有效数字，随后除以很小的 h 会放大舍入影响。典型总误差估计为 C₁h+C₂ε/h，其中 ε 为机器精度。']
+],'步长过小也可能使结果变差。寻找合适步长要同时考虑两项误差。');
+add(1,'列主元高斯消元','采用列主元高斯消元法求解线性方程组，其主要目的是加快计算速度。',tf,1,'选主元主要为了避开零主元，控制消元乘子的大小，提高数值稳定性。',[
+['在当前列选主元','第 k 步从第 k 行往下查找绝对值最大的元素，把它所在的行与第 k 行互换，右端项同步交换。','p = arg maxᵢ≥ₖ |aᵢₖ|，　Rₚ ↔ Rₖ'],
+['观察乘子的变化','若当前列是 (10⁻⁸,1)ᵀ，不换行时乘子为 10⁸。换行后乘子为 10⁻⁸。按列选主元且主元非零时，当前列各消元乘子的绝对值均不超过 1。'],
+['考察代价','搜索和换行增加额外操作。消元主体仍需 O(n³) 次运算，不能把速度提升当作选主元的主要目的。']
+],'“列主元”是在列里寻找元素，实际交换行。若剩余列全为零，则无法在该列找到非零主元。');
+add(2,'谱半径与迭代收敛','在求解线性方程组时，雅可比迭代法与高斯-赛德尔迭代法是否收敛，取决于相应迭代矩阵的谱半径是否小于 1。',tf,0,'对定常线性迭代，从任意初值收敛到唯一解的充要条件是迭代矩阵的谱半径小于 1。',[
+['明确所用矩阵','记 A=D+L+U，其中 D 是对角部分，L、U 分别为严格下、上三角部分。假设对角元都非零，两种方法的迭代矩阵分别为','Bⱼ = −D⁻¹(L+U)\nBɢs = −(D+L)⁻¹U'],
+['写出误差递推','以 x⁽ᵏ⁺¹⁾=Bx⁽ᵏ⁾+c 减去精确解满足的 x*=Bx*+c，得','e⁽ᵏ⁺¹⁾ = Be⁽ᵏ⁾，　e⁽ᵏ⁾ = Bᵏe⁽⁰⁾'],
+['使用谱半径判据','对任意初始误差都趋于零，等价于 Bᵏ 趋于零，也等价于 ρ(B)=max |λᵢ(B)| < 1。只要有一个特征值模不小于 1，就不能保证任意初值收敛。']
+],'要检查迭代矩阵 B。‖B‖<1 是常用充分条件，而 ‖B‖≥1 时还需继续判断。');
+add(3,'零点定理与区间套','若函数 f(x) 在区间 [a,b] 上连续且 f(a)·f(b) < 0，则用二分法一定能收敛到该区间内的某个实根。',tf,0,'连续与端点异号保证根存在。不断保留异号子区间，区间长度趋于零，最终定位到一个根。',[
+['先由零点定理确认存在性','连续函数从负值变为正值或从正值变为负值，必在两端之间至少一次取值为零。'],
+['保留含根的一半','若中点 m 是根，立即结束。否则 f(m) 必与一端同号，将同号端点换成 m，保留下来的两端仍异号。'],
+['说明极限也是根','嵌套闭区间长度 (b−a)/2ᵏ 趋于零，两端趋于同一点 r。若 f(r) 非零，连续性会使 r 附近的函数值全同号，与两端始终异号矛盾。故 f(r)=0。']
+],'条件不能保证只有一个根。若去掉连续性，例如在 0 左边取 −1、右边含 0 取 1，端点异号也可能没有零点。');
+add(4,'插值多项式的唯一性','对于给定的 n+1 个互异节点及其函数值，牛顿插值多项式与拉格朗日插值多项式实际上是同一个多项式。',tf,0,'两种写法都满足同一组插值条件，并且次数都不超过 n，故由唯一性可知它们相等。',[
+['构造差多项式','设牛顿形式为 Nₙ(x)，拉格朗日形式为 Lₙ(x)。令 R(x)=Nₙ(x)−Lₙ(x)，则 R 的次数至多为 n，或 R 恒为零。'],
+['数零点','两式在每个节点均取值 yᵢ，故 R(xᵢ)=0。由于节点互异，R 至少有 n+1 个互异零点。'],
+['得到结论','次数不超过 n 的非零多项式至多有 n 个不同零点，因此 R 恒为零。牛顿形式便于追加节点，拉格朗日形式便于直接写出各节点权重。']
+],'“次数不超过 n”是关键。若允许更高次数，加上任意倍的 ∏(x−xᵢ) 仍满足全部节点条件。');
+const gs=[],nt=[];
+{
+let u=[0,0,0],x=1.2;
+for(let k=1;k<=100;k++){
+ const [a,b,c]=u;
+ u[0]=(8-b-c)/5;u[1]=(12-u[0]+c)/6;u[2]=(9-2*u[0]-u[1])/5;
+ const d=Math.max(...u.map((v,i)=>Math.abs(v-[a,b,c][i])));
+ gs.push([k,...u.map(v=>v.toFixed(9)),d.toExponential(5)]);if(d<1e-6)break
+}
+for(let k=1;k<=100;k++){
+ const y=x-(x**3+2*x-3)/(3*x*x+2),d=Math.abs(y-x);
+ nt.push([k,x.toFixed(10),y.toFixed(10),d.toExponential(5)]);x=y;if(d<1e-6)break
+}
+}
+add(2,'高斯-赛德尔迭代','某平面桁架三个节点的位移 u₁、u₂、u₃（单位 mm）满足节点平衡方程组'+eq('5u₁ + u₂ + u₃ = 8\nu₁ + 6u₂ − u₃ = 12\n2u₁ + u₂ + 5u₃ = 9')+'用高斯-赛德尔（G-S）迭代法求解，取初值 u⁽⁰⁾ = (0,0,0)ᵀ，终止准则为 ‖u⁽ᵏ⁺¹⁾ − u⁽ᵏ⁾‖∞ < 10⁻⁶。写出迭代格式，说明收敛理由，编写 MATLAB 程序输出各节点位移及迭代次数。',null,null,
+'第 10 次迭代首次满足停止条件。节点位移约为 (1.000000035, 1.999999983, 0.999999989)ᵀ mm，精确解为 (1, 2, 1)ᵀ mm。',[
+['逐行解出当前未知量','每行都用刚刚算出的新分量。第二行移项后 u₃ 前取正号。','u₁⁽ᵏ⁺¹⁾ = (8 − u₂⁽ᵏ⁾ − u₃⁽ᵏ⁾)/5\nu₂⁽ᵏ⁺¹⁾ = (12 − u₁⁽ᵏ⁺¹⁾ + u₃⁽ᵏ⁾)/6\nu₃⁽ᵏ⁺¹⁾ = (9 − 2u₁⁽ᵏ⁺¹⁾ − u₂⁽ᵏ⁺¹⁾)/5'],
+['判断收敛性','逐行比较主对角元绝对值和其余元素绝对值之和。5 > 1+1，6 > 1+1，5 > 2+1，故系数矩阵按行严格对角占优，G-S 迭代对任意初值收敛。'],
+['手算第一轮','从全零向量开始，先算 u₁=8/5=1.6，再用新值算 u₂=(12−1.6)/6=1.733333…，最后算 u₃=(9−3.2−1.733333…)/5=0.813333…。'],
+['逐轮检查最大变化量','每轮完整更新后求三个分量变化量绝对值的最大值。下表仅在显示时舍入。'+table([['轮次','u₁','u₂','u₃','最大变化量'],...gs],true)],
+['确认首次达标并验算','第 9 轮最大变化量约为 1.19749×10⁻⁶，第 10 轮约为 1.89120×10⁻⁷。将 (1,2,1)ᵀ 代入三行，分别得到 8、12、9。']
+],'每轮开始先保存旧向量。若三行右端都用旧值，就变成了雅可比迭代。不能用残差大小代替题目指定的相邻迭代差。',`u = zeros(3,1);
+tol = 1e-6;
+for k = 1:1000
+    old = u;
+    u(1) = (8 - old(2) - old(3))/5;
+    u(2) = (12 - u(1) + old(3))/6;
+    u(3) = (9 - 2*u(1) - u(2))/5;
+    if norm(u-old, inf) < tol
+        break
+    end
+end
+assert(norm(u-old,inf) < tol, 'No convergence');
+fprintf('u = [%.9f %.9f %.9f] mm, k = %d\\n', ...
+        u(1), u(2), u(3), k);`,['迭代格式正确且使用新值','说明严格对角占优','程序按题设停机并输出三个位移和 10 次迭代']);
+add(3,'牛顿迭代求根','某柱塞泵的流量折算方程为 f(x) = x³ + 2x − 3 = 0。用牛顿迭代法求该方程在初值 x₀ = 1.2 附近的一个实根，终止准则为 |xₖ₊₁ − xₖ| < 10⁻⁶。写出迭代公式，编写 MATLAB 程序输出方程的根及迭代次数。',null,null,
+'实根为 x=1，从 1.2 开始，第 4 次迭代首次达到相邻两次之差小于 10⁻⁶ 的要求。',[
+['从切线构造迭代','在 xₖ 处用切线近似函数，令切线纵坐标为 0。由 f(xₖ)+f′(xₖ)(xₖ₊₁−xₖ)=0，代入 f′(x)=3x²+2 得','xₖ₊₁ = xₖ − (xₖ³ + 2xₖ − 3)/(3xₖ² + 2)'],
+['代入初值','f(1.2)=1.128，f′(1.2)=6.32，因此 x₁=1.2−1.128/6.32≈1.0215189873。'],
+['检查每轮步长','第 3 次的结果已经非常接近 1，但本次步长约为 2.74612×10⁻⁴，仍须再算一次。'+table([['轮次','上一步','新值','绝对步长'],...nt],true)],
+['验证实根','f(1)=0，且 f′(x)=3x²+2>0，函数严格递增，故 1 是唯一实根。该根处导数非零，初值足够近时牛顿法二次收敛。']
+],'比较步长前要保留旧值。若先把新值赋给旧值再相减，会得到 0，导致程序提前终止。',`x = 1.2;
+tol = 1e-6;
+for k = 1:100
+    xnew = x - (x^3 + 2*x - 3)/(3*x^2 + 2);
+    step = abs(xnew - x);
+    x = xnew;
+    if step < tol
+        break
+    end
+end
+assert(step < tol, 'No convergence');
+fprintf('x = %.10f, k = %d\\n', x, k);`,['导数和迭代式正确','按相邻两次差值判断停止','程序输出根 1 和迭代次数 4']);
+add(4,'三次拉格朗日插值','某金属杆热膨胀试验中，测得温度 t 与伸长量 y 的数据如下。'+table([['温度 t (°C)',0,1,2,3],['伸长量 y (mm)',1,2,5,10]])+'试用三次拉格朗日插值法，编程求温度 t = 1.5 °C 时金属杆的伸长量。',null,null,
+'将 4 个节点的基函数值与对应伸长量相乘再相加，得到 P₃(1.5)=3.25 mm。',[
+['构造基函数','每个基函数在自己的节点上等于 1，在另三个节点上等于 0。对 4 个节点求和，得到次数不超过 3 的插值多项式。','ℓᵢ(t) = ∏ⱼ≠ᵢ (t−tⱼ)/(tᵢ−tⱼ)\nP₃(t) = Σᵢ yᵢ ℓᵢ(t)'],
+['计算各节点权重','例如 ℓ₀(1.5)=(0.5)(−0.5)(−1.5)/[(−1)(−2)(−3)]=−1/16。依次计算其余三项。'+table([['节点',0,1,2,3],['权重','−1/16','9/16','9/16','−1/16'],['加权值','−1/16','18/16','45/16','−10/16']])],
+['加权求和并验算','权重之和为 1。四个点也都满足 y=t²+1，由插值唯一性知三次项系数恰为 0。','P₃(1.5) = (−1+18+45−10)/16 = 52/16 = 3.25 mm']
+],'乘积必须跳过 j=i，否则分母为 0。每个外层循环都应把基函数乘积重新置为 1。',`t = [0 1 2 3];
+y = [1 2 5 10];
+s = 1.5;
+p = 0;
+for i = 1:numel(t)
+    L = 1;
+    for j = 1:numel(t)
+        if j ~= i
+            L = L * (s-t(j))/(t(i)-t(j));
+        end
+    end
+    p = p + y(i)*L;
+end
+fprintf('P(1.5) = %.4f mm\\n', p);`,['使用全部四个节点','基函数连乘时跳过自身','编程得到 3.25 mm']);
+add(5,'最小二乘直线拟合','对某圆柱螺旋弹簧进行刚度标定实验，测得加载量 x 与变形量 y 的一组数据如下。'+table([['加载量 x (N)',1,2,3,4,5],['变形量 y (mm)',2.4,3.6,4.5,5.6,6.4]])+'试用一次多项式 y = a₀ + a₁x 对上述数据进行最小二乘拟合，写出正规方程组，编程求解拟合系数 a₀、a₁。',null,null,
+'截距 a₀=1.5 mm，斜率 a₁=1.0 mm/N，拟合直线为 ŷ=1.5+x。',[
+['建立误差平方和','令残差 rᵢ=yᵢ−a₀−a₁xᵢ。对 S=Σrᵢ² 分别关于 a₀、a₁ 求偏导并令其为零，得到 Σrᵢ=0 和 Σxᵢrᵢ=0。展开即正规方程。','n a₀ + (Σxᵢ) a₁ = Σyᵢ\n(Σxᵢ) a₀ + (Σxᵢ²) a₁ = Σxᵢyᵢ'],
+['求各列总和','五个数据点取相同权重。逐项计算 x²、xy 再分别累加。'+table([['x',1,2,3,4,5,'合计'],['x²',1,4,9,16,25,55],['xy',2.4,7.2,13.5,22.4,32,77.5]])+'n=5，Σxᵢ=15，Σyᵢ=22.5。'],
+['代入并消元','第二式减去第一式的 3 倍，得 10a₁=10，故 a₁=1。代回第一式得 a₀=(22.5−15)/5=1.5。','5a₀ + 15a₁ = 22.5\n15a₀ + 55a₁ = 77.5'],
+['检查拟合结果','预测值为 2.5、3.5、4.5、5.5、6.5。残差依次为 −0.1、0.1、0、0.1、−0.1，满足残差和、残差与 x 的乘积和均为零，残差平方和为 0.04。']
+],'设计矩阵首列为 1 时，解向量先给截距，后给斜率。MATLAB 的 polyfit(x,y,1) 则按降幂排列，顺序相反。',`x = [1; 2; 3; 4; 5];
+y = [2.4; 3.6; 4.5; 5.6; 6.4];
+X = [ones(size(x)), x];
+G = X' * X;
+b = X' * y;
+a = G \\ b;
+fprintf('a0 = %.4f, a1 = %.4f\\n', a(1), a(2));`,['写出平方和与正规方程','计算各项总和','程序求得截距 1.5、斜率 1']);
+add(1,'Doolittle 分解与前推回代','某三层复合材料平板，两侧给定热流边界条件，将导热微分方程在层间界面上离散，得到关于三个界面温度 T₁、T₂、T₃（°C）的线性方程组'+eq('2x₁ + x₂ − x₃ = 2\n−4x₁ + x₂ + 4x₃ = 5\n2x₁ + 10x₂ + 9x₃ = 41')+'试用 LU 分解法（Doolittle 分解，L 为单位下三角阵，U 为上三角阵）手算求解各界面温度。写出 L、U 矩阵，并列出前推解 Ly=b 与回代解 Ux=y 的每一步过程。',null,null,
+'三个界面温度依次为 T₁=2 °C、T₂=1 °C、T₃=3 °C。前推所得中间向量为 y=(2,9,12)ᵀ。',[
+['消去第一列下方元素','以首行 (2,1,−1) 为 U 的第一行。消元乘子为 l₂₁=−4/2=−2，l₃₁=2/2=1。','R₂ ← R₂ − (−2)R₁ = (0, 3, 2)\nR₃ ← R₃ − R₁ = (0, 9, 10)'],
+['消去第二列下方元素','用更新后的第二行消去第三行的 9，乘子为 l₃₂=9/3=3。','R₃ ← R₃ − 3R₂ = (0, 0, 4)'],
+['写出分解 A=LU','消元乘子依次填入 L 对应的下三角位置，主对角线全为 1。消元结束后的系数矩阵就是 U。'+mat('L =',[[1,0,0],[-2,1,0],[1,3,1]])+mat('U =',[[2,1,-1],[0,3,2],[0,0,4]])],
+['前推求解 Ly=b','自上而下逐行求解，右端为原向量 b=(2,5,41)ᵀ。','y₁ = 2\n−2y₁ + y₂ = 5　⇒　y₂ = 5 + 2×2 = 9\ny₁ + 3y₂ + y₃ = 41　⇒　y₃ = 41 − 2 − 3×9 = 12'],
+['回代求解 Ux=y','自下而上求出 x₃、x₂、x₁，分别对应第三、第二、第一界面。','4x₃ = 12　⇒　x₃ = 3\n3x₂ + 2x₃ = 9　⇒　x₂ = (9−2×3)/3 = 1\n2x₁ + x₂ − x₃ = 2　⇒　x₁ = (2−1+3)/2 = 2'],
+['代回原方程','按题中顺序写为 (T₁,T₂,T₃)=(2,1,3) °C。三行分别为 4+1−3=2，−8+1+12=5，4+10+27=41，均与原右端一致。']
+],'L 记录的是“被消元素除以主元”的乘子。即使第一步行操作写为 R₂+2R₁，l₂₁ 仍是 −2。','','分解出完整的 L 和 U|逐行前推得到 (2,9,12)ᵀ|逐行回代并写出三处温度'.split('|'));
+
+const topics=[
+['误差与有效数字','先分清误差来自哪个环节，再根据误差限确定有效位数。',[
+['从建模到运算','把真实物体理想化会引入模型误差，读数偏差属于观测误差。用有限项近似无穷级数会引入截断误差。有限位数存储数据以及运算中取近似值会引入舍入误差。','判断方法　假设电脑能无限精确地计算，方法本身还有偏差吗？'],
+['绝对误差与相对误差','真值为 x，近似值为 x*。绝对误差与量本身同单位，相对误差没有单位，便于比较不同量级的读数。真值为零时不能使用通常的相对误差。','绝对误差 = |x−x*| ≤ ε\n相对误差 = |x−x*| / |x|　(x ≠ 0)'],
+['有效位数的判断','先将非零近似值写成 a×10ᵐ，1≤|a|<10。第 n 位的计数单位为 10ᵐ⁻ⁿ⁺¹。从首个非零数字数到误差限能保证的末位。中间的零也要数。','ε ≤ 0.5 × 10ᵐ⁻ⁿ⁺¹　⇒　至少有 n 位有效数字\n例　0.0206 ± 0.00005 有 3 位有效数字。'],
+['避免相消','两数很接近时相减会丢失有效数字。例如 x 很大时，下面左式的两项都约为 x，有理化后可以避免相消。','√(x²+1) − x = 1 / (√(x²+1) + x)']]],
+['矩阵范数与直接法','从范数、主元到 LU 分解，理解消元过程如何保留在两个三角矩阵里。',[
+['先判断对象','无穷范数对向量取最大绝对分量，对矩阵取最大绝对行和。矩阵 1-范数则按列计算。','‖v‖∞ = maxᵢ |vᵢ|\n‖A‖∞ = maxᵢ Σⱼ |aᵢⱼ|\n‖A‖₁ = maxⱼ Σᵢ |aᵢⱼ|'],
+['如何选主元','普通消元若碰到零主元会中断，遇到很小的主元可能放大舍入误差。列主元法在当前列尚未消去的部分选模最大的元素，交换整行和右端项。若记录了换行，分解式相应写为 PA=LU。','乘子 lᵢₖ = aᵢₖ/aₖₖ　　行操作 Rᵢ ← Rᵢ − lᵢₖ Rₖ'],
+['不换行的 Doolittle 分解','对非奇异方阵，检查各阶左上角子矩阵行列式非零。令 L 主对角元为 1。按 k 从小到大，先求 U 的第 k 行，再求 L 的第 k 列，求和范围均为 s=1,…,k−1。','uₖⱼ = aₖⱼ − Σ lₖₛuₛⱼ　(j ≥ k)\nlᵢₖ = (aᵢₖ − Σ lᵢₛuₛₖ)/uₖₖ　(i > k)'],
+['先前推，再回代','由 LUx=b，令 y=Ux，先从第一行向下求 Ly=b，再由最后一行向上求 Ux=y。多个右端项可以复用相同的分解。','yᵢ = bᵢ − Σⱼ<ᵢ lᵢⱼyⱼ\nxᵢ = (yᵢ − Σⱼ>ᵢ uᵢⱼxⱼ)/uᵢᵢ']]],
+['线性方程组迭代法','先确定右端用新值还是旧值，再区分收敛判据和停止准则。',[
+['从方程组构造迭代','要求各对角元非零，把每行的对角项留在左侧，其余项移到右侧。雅可比每一行只读上一轮向量，高斯-赛德尔则立即使用已更新的分量。','xᵢ = (bᵢ − Σⱼ≠ᵢ aᵢⱼxⱼ) / aᵢᵢ'],
+['比较第一轮','对 4x+y=5、x+3y=4，从 (0,0) 开始。两种方法都先得到 x=5/4，第二个分量体现了差异。','雅可比　y = (4−0)/3 = 4/3\n高斯-赛德尔　y = (4−5/4)/3 = 11/12'],
+['判断收敛','若每行对角元绝对值大于其余元素绝对值之和，两种方法都收敛。若条件不满足，则可对 x⁽ᵏ⁺¹⁾=Bx⁽ᵏ⁾+c 分析 B。谱半径为特征值模的最大值。','ρ(B) < 1　⇔　从任意初值收敛到唯一解'],
+['停止和验算','先保存旧向量，再完整更新一轮，最后判断相邻两轮向量差。残差反映近似解满足方程的程度。病态矩阵即使残差很小，解的误差也可能较大。','相邻变化量　maxᵢ |xᵢ⁽ᵏ⁺¹⁾−xᵢ⁽ᵏ⁾|\n残差　r = b − Ax']]],
+['非线性方程求根','已知异号区间可用二分法，已知合适初值可考虑不动点法或牛顿法。',[
+['二分法','函数在闭区间连续且两端异号。取中点，若恰好为根就结束，否则用它替换同号的端点。每次迭代区间长度减半。','二分 k 次后的区间长度　Lₖ = (b−a)/2ᵏ\n最终区间中点 m 的误差　|m−r| ≤ Lₖ/2'],
+['不动点法','把求根问题改写成 x=φ(x)。若 φ 将闭区间映回自身，并且该区间上 |φ′|≤q<1，就有唯一不动点，区间内任意初值都收敛。','xₖ₊₁ = φ(xₖ)　　|xₖ₊₁−r| ≤ q|xₖ−r|'],
+['牛顿法','在当前点作切线，用切线与横轴的交点作为新近似。二阶连续可导函数在单根附近、初值充分好时通常二次收敛。若导数趋近零，步长可能很大。','xₖ₊₁ = xₖ − f(xₖ)/f′(xₖ)'],
+['读清精度要求','题目可能限制区间长度、相邻近似值之差或函数残差。三者在数值上一般并不相等。程序中应按题目指定的量判断，保留足够精度，输出时再舍入。','步长　|xₖ₊₁−xₖ|　　函数残差　|f(xₖ₊₁)|']]],
+['插值与差商','插值要求通过给定节点。整体插值和分段插值在节点之间的表现可以不同。',[
+['分段线性插值','先找查询点所在的小区间。用距离决定两个端点的权重，权重和为 1。整个折线连续，内部节点处通常有转角。','s = (x−xᵢ)/(xᵢ₊₁−xᵢ)\nP(x) = (1−s)yᵢ + s yᵢ₊₁'],
+['差商的递推','零阶差商是函数值。一阶差商是相邻两点的斜率，更高阶由两个相邻的低阶差商相减再除以总跨度。节点可以不等距。','f[xᵢ] = yᵢ\nf[xᵢ,…,xⱼ] = ( f[xᵢ₊₁,…,xⱼ] − f[xᵢ,…,xⱼ₋₁] ) / (xⱼ−xᵢ)'],
+['牛顿形式与拉格朗日形式','牛顿公式依次取各阶首个差商作为系数，新增节点只需补一项。拉格朗日公式用基函数做加权和，各权重相加恒为 1。两者都是经过 n+1 个互异节点的唯一不超过 n 次的多项式。','P₂(x) = y₀ + f[x₀,x₁](x−x₀) + f[x₀,x₁,x₂](x−x₀)(x−x₁)\nPₙ(x) = Σᵢ yᵢ ∏ⱼ≠ᵢ (x−xⱼ)/(xᵢ−xⱼ)'],
+['插值误差','当 f 有足够的连续导数，余项由高阶导数和节点乘积共同决定，ξ 位于节点和查询点所覆盖的区间中。等距节点上盲目提高次数可能使端点附近振荡加剧。','f(x)−Pₙ(x) = f⁽ⁿ⁺¹⁾(ξ) ∏ᵢ(x−xᵢ) / (n+1)!']]],
+['最小二乘拟合','数据含测量波动时，利用所有观测值估计总体趋势。',[
+['构造目标函数','直线 ŷ=a₀+a₁x 中，a₀ 为截距，a₁ 为斜率。把每个观测值与预测值的纵向差取平方再求和，可避免正负偏差相互抵消。','S(a₀,a₁) = Σᵢ (yᵢ−a₀−a₁xᵢ)²'],
+['建立正规方程','令两个偏导数为零。设 X 的第一列全为 1，第二列为 x。若 x 至少有两个不同取值，X 两列线性无关，解唯一。','XᵀX a = Xᵀy\nn a₀ + (Σxᵢ)a₁ = Σyᵢ\n(Σxᵢ)a₀ + (Σxᵢ²)a₁ = Σxᵢyᵢ'],
+['用均值直接计算','对带截距的直线拟合，拟合线总经过样本中心 (x̄,ȳ)。可以用这一点检查截距。','a₁ = Σ(xᵢ−x̄)(yᵢ−ȳ) / Σ(xᵢ−x̄)²\na₀ = ȳ − a₁x̄'],
+['验算与编程','设 r=y−Xa。最优残差与 X 的每一列正交，所以 Σrᵢ 和 Σxᵢrᵢ 都应接近零。题目要求正规方程时需列出矩阵，实际计算也可用 MATLAB 左除直接求最小二乘解。','a = X \\ y　　a(1) 是截距，a(2) 是斜率']]]
+];
+function graph(id,x=1.5){
+ const [points,f,max,caption]=id===5?[[0,1,4],v=>v<=1?v:3*v-2,4,'经过三个节点的折线在 x = 1 处改变斜率。']:id===18?[[1,2,5,10],v=>1+v*v,10,'紫线为插值曲线，圆点为测得的数据。拖动滑块查看区间内任意温度的预测值。']:[[2.4,3.6,4.5,5.6,6.4],v=>v+1.5,7,'紫线为拟合直线，圆点为观测值。直线两侧都有观测点，x = 3 处的残差为零。'];
+ const lo=id===19?1:0,span=points.length-1,X=v=>37+(v-lo)*296/span,Y=v=>166-146*v/max;
+ let grid='',marks='',line='';
+ for(let j=0;j<=max;j+=max===10?2:1)grid+='<path stroke="currentColor" opacity=".12" d="M37 '+Y(j)+'H333"/><text x="25" y="'+(Y(j)+4)+'" text-anchor="end">'+j+'</text>';
+ for(let i=0;i<=120;i++){let v=lo+span*i/120;line+=(i?'L':'M')+X(v)+' '+Y(f(v))}
+ points.forEach((v,j)=>{
+ let k=j+lo;
+ marks+='<circle cx="'+X(k)+'" cy="'+Y(v)+'" r="4.8" stroke="var(--card)" fill="var(--accent)" stroke-width="1.8"/><text x="'+X(k)+'" y="185" text-anchor="middle">'+k+'</text>'
+ });
+ if(id===18)marks+='<path d="M37 '+Y(f(x))+'H'+X(x)+'V166" fill="none" stroke="#e07b29" stroke-dasharray="4 3"/><circle cx="'+X(x)+'" cy="'+Y(f(x))+'" r="5" fill="#e07b29" stroke="var(--card)"/>';
+ return '<svg viewBox="0 0 360 194" width="100%" role="img" aria-label="'+caption+'" fill="currentColor" font-size="13">'+grid+'<path d="M37 16V166H336" stroke="currentColor" opacity=".32" fill="none"/><path d="'+line+'" stroke="var(--accent)" stroke-width="2.6" fill="none"/>'+marks+'</svg>'+(id===18?'<div><b>t = '+x.toFixed(2)+' °C　　y = '+f(x).toFixed(4)+' mm</b></div>':'')+'<small>'+caption+'</small>'
+}
+function chart(id){return '<div class="chart"><div id="plot">'+graph(id)+'</div>'+(id===18?'<input type="range" min="0" max="3" step="0.05" value="1.5" aria-label="插值温度">':'')+'</div>'}
+Q[10].steps[1][1]+=table([['节点','函数值','一阶差商','二阶差商'],[1,1,'—','—'],[2,3,2,'—'],[4,9,3,'1/3']],true)
+const all=Q.slice(1), key='numlab.review.v1';
+let S={pos:1,answers:{},done:{},stars:{},wrong:{},dark:false},page=0,chapter=0,open=false,cache=true,noticeId;
+try{Object.assign(S,JSON.parse(localStorage.getItem(key)||'{}'))}catch{cache=false}
+function save(){try{localStorage.setItem(key,JSON.stringify(S))}catch{cache=false}}
+const nav=['逐题练习','知识手册','错题本','我的收藏'],ico=['edit','book','wrong','star'];
+const btn=(cmd,label,cls='',attrs='')=>'<button type="button" class="'+cls+'" data-cmd="'+cmd+'" '+attrs+'>'+label+'</button>';
+const jump=(i,label=pad(i),cls='',attrs='')=>btn('q'+i,label,cls,attrs);
+const title=(s)=>' title="'+s+'" aria-label="'+s+'"';
+const link=(i)=>jump(i,'<span class="tag">'+pad(i)+'</span><strong>'+Q[i].name+'</strong><small>'+Q[i].type+' · '+Q[i].points+' 分</small>'+ic('right',16),'row');
+const card=(h,b)=>'<section class="card panel"><h3>'+h+'</h3>'+b+'</section>';
+const strip=(s)=>'<div class="hint">'+ic('bulb',20)+'<div>'+s+'</div></div>';
+const letter=i=>'ABCD'[i];
+const subj=q=>q.i>15;
+const ready=q=>q.options?Number.isInteger(S.answers[q.i]):q.a?.every((v,j)=>S.answers[q.i]?.[j]?.trim());
+function number(s){
+ const a=String(s).normalize('NFKC').trim().replaceAll('−','-').replaceAll('⁄','/').split('/');
+ if(a.length>2||a.some(v=>!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(v.trim())))return NaN;
+ return +a[0]/(a.length===2? +a[1]:1)
+}
+function notify(msg){let t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(noticeId);noticeId=setTimeout(()=>t.hidden=true,2200)}
+function grade(ok){
+ S.done[S.pos]=ok?1:-1;
+ if(ok)delete S.wrong[S.pos];else S.wrong[S.pos]=true;
+ if(subj(Q[S.pos])){render();notify(ok?'已标记掌握':'已加入错题本');return}
+ open=true;render();focusResult()
+}
+function focusResult(){requestAnimationFrame(()=>{let t=$('#result');if(t)t.scrollIntoView({block:'start'})})}
+function steps(items){return items.map(([h,b,f],i)=>`<section class="step"><h4><em>${i+1}</em>${h}</h4><div class="body">${b}${f?eq(f):''}</div></section>`).join('')}
+function solution(q){
+ let d=S.done[q.i],answer=q.options?letter(q.a)+'　'+q.options[q.a]:q.a?.join('，　');
+ return `<div id="result"><div class="result ${d===-1?'bad':d?'good':''}"><h3>${ic(d===-1?'no':d?'ok':'book',21)}${d===-1?'需要复习':d?subj(q)?'已掌握':'回答正确':subj(q)?'参考解答':'参考答案'}</h3>${answer?'<b>'+answer+'</b>':''}<div>${q.summary}</div></div>
+ <h3>分步解析</h3>${steps(q.steps)}${[5,18,19].includes(q.i)?chart(q.i):''}
+ ${q.code?`<div class="codebar">MATLAB ${btn('copy',ic('copy',15)+'复制')}${btn('download',ic('down',15)+'下载 .m')}</div><pre><code>${esc(q.code)}</code></pre>`:''}
+ ${strip('<b>易错提醒</b><br>'+q.trap)}
+ ${subj(q)?'<div class="rubric"><h3>对照自评</h3>'+q.rubric.map((r,j)=>'<label><input type="checkbox" data-check="'+j+'" '+(S.checks?.[q.i]?.[j]?'checked':'')+'> '+r+'</label>').join('')+'<div class="bar">'+btn('fail','还需复习','outline')+btn('pass','已掌握','primary')+'</div></div>':''}
+ <div class="bar endline">${btn('redo',ic('reset',16)+'重新练习','outline')}${btn('next',q.i===20?'查看总结':'下一题'+ic('right',16),'primary')}</div></div>`
+}
+function form(q){
+ let ans=S.answers[q.i],d=S.done[q.i];
+ if(q.options)return '<div class="opts">'+q.options.map((o,j)=>{
+ let sel=ans===j,cls=d?(j===q.a?'good':sel?'bad':''):sel?'selected':'';
+ return btn('a'+j,'<b>'+letter(j)+'</b><span>'+o+'</span>'+(cls?ic(cls==='bad'?'no':'ok',19):''),'opt '+cls,'aria-pressed="'+sel+'" '+(d?'disabled':''))
+ }).join('')+'</div>';
+ if(q.a)return '<div class="fields">'+q.a.map((a,j)=>'<label>'+(q.i===10?['一阶差商','二阶差商'][j]:'你的答案')+'<input autocomplete="off" data-index="'+j+'" placeholder="输入数值或分数" value="'+esc(ans?.[j])+'" '+(d?'disabled':'')+'></label>').join('')+'</div><small>支持分数和小数，循环小数请至少保留 4 位小数。只填数值。</small>';
+ return '<label>解题草稿<textarea spellcheck="false" placeholder="写下推导、计算过程或 MATLAB 代码，完成后展开解析自评。">'+esc(ans)+'</textarea></label>'
+}
+function practice(){
+ const i=S.pos,q=Q[i],d=S.done[i],fav=S.stars[i];
+ return `<article class="card question"><div class="bar meta"><span class="num">${pad(i)} <small>/ 20</small></span><span class="tag">${q.type}</span><small>${q.points} 分</small>${btn('star',ic('star',20)+(fav?'已收藏':'收藏'),'fav '+(fav?'active':''),'aria-pressed="'+!!fav+'"')}</div>
+ <div class="prompt">${q.q}</div>${form(q)}
+ <div class="controls bar">${btn('prev',ic('left',16)+'上一题','plain',i===1?'disabled':'')}
+ ${btn('toggle',ic('eye')+(open?'收起解析':subj(q)?'查看解析并自评':'查看解析'),subj(q)?'primary':'plain view')}
+ ${!subj(q)?d?btn('redo',ic('reset',16)+'重做','outline'):btn('submit','提交答案','primary'):''}
+ ${btn('next',(i===20?'总结':'下一题')+ic('right',16),'outline')}</div>
+ ${open?solution(q):d?'<div class="feedback">'+(d>0?'已掌握':'已加入错题本')+'</div>':''}</article>`
+}
+function side(){
+ let done=Object.keys(S.done).length, q=Q[S.pos],chapterId=q.topic;
+ return `<aside><section class="card panel" id="sheet"><div class="bar"><h3>${ic('grid',19)}答题卡</h3>${btn('reset',ic('reset',15)+'重置','tiny')}</div>
+ <div class="bar track"><small>练习进度</small><span><strong>${done}</strong> / 20</span></div><div class="trackbg"><div style="width:${done*5}%"></div></div>
+ <div class="grid">${all.map(({i,type})=>jump(i,pad(i),(S.pos===i?'current ':'')+(S.done[i]===1?'good':S.done[i]===-1?'bad':''),title('第 '+i+' 题 · '+type)+(i===S.pos?' aria-current="step"':''))).join('')}</div>
+ <div class="legend"><span>当前</span><span>正确</span><span>错误</span><span>未答</span></div></section>
+ <section class="card panel related"><h3>${ic('book',20)}关联知识点</h3>${btn('c'+chapterId,'<div><strong>'+q.name+'</strong><small>'+topics[chapterId][0]+'</small></div>'+ic('arrow'),'topiclink')}</section>
+ </aside>`
+}
+function manual(){
+ let [name,summary,parts]=topics[chapter];
+ return `<section class="card panel directory"><h3>${ic('book')}专题目录</h3>${topics.map(([t],j)=>btn('c'+j,'<small>'+pad(j+1)+'</small>'+t,'chapter '+(chapter===j?'selected':''))).join('')}</section>
+ <article class="card lesson"><h2>${name}</h2><p>${summary}</p>${steps(parts)}${chapter===3?lab():''}<h3>配套练习</h3>${all.filter(q=>q.topic===chapter).map(q=>link(q.i)).join('')}<div class="bar endline">${btn('p0','返回当前题','outline')}${btn('c'+((chapter+1)%6),'下一专题'+ic('arrow'),'primary')}</div></article>`
+}
+function lab(){return '<div class="lab"><h3>动手试试 · 二分区间</h3><p>拖动滑块，观察第 8 题中 [1, 2] 如何收缩。</p><input aria-label="二分次数" type="range" min="0" max="14" value="4"><div id="sim"></div></div>'}
+function sim(k){
+ let a=1,b=2;
+ for(let j=0;j<k;j++){let x=(a+b)/2;if(x**3-4*x+1>0)b=x;else a=x}
+ $('#sim').innerHTML='<div class="trackbg"><div style="margin-left:'+100*(a-1)+'%;width:'+100*(b-a)+'%;min-width:2px"></div></div>已二分 '+k+' 次，区间为 ['+a.toFixed(7)+', '+b.toFixed(7)+']<br>长度为 '+(b-a).toFixed(8)+(b-a<.0005?'，已达到要求。':'，还需继续。')
+}
+function collection(){
+ let wrong=page===2,items=all.filter(q=>(wrong?S.wrong:S.stars)[q.i]);
+ return card(ic(ico[page])+nav[page]+' · '+items.length+' 题',items.length?'<p>'+(wrong?'答对或自评掌握后，这道题会自动移出错题本。':'点击题目继续练习，点亮的星标可以取消收藏。')+'</p>'+items.map(q=>wrong?'<div class="bar">'+link(q.i)+btn('r'+q.i,'重练','retry')+'</div>':link(q.i)).join(''):'<div class="empty">'+ic(ico[page],42)+'<h3>'+(wrong?'目前没有错题':'还没有收藏题目')+'</h3><p>'+(wrong?'答错的题目和自评还需复习的大题会出现在这里。':'练习时点击右上角的星标，即可把题目存到这里。')+'</p>'+btn('p0','继续练习','primary')+'</div>')
+}
+function report(){
+ const checked=all.filter(q=>S.done[q.i]),passed=checked.filter(q=>S.done[q.i]>0),rest=all.filter(q=>!S.done[q.i]),bad=checked.filter(q=>S.done[q.i]<0);
+ return card('练习总结',`<h2>已掌握 ${passed.length} 题，共 ${passed.reduce((s,q)=>s+q.points,0)} / 100 分</h2><p>已完成 ${checked.length} 题，待复习 ${bad.length} 题，未答 ${rest.length} 题。第 16 至 20 题按自评结果计整题分值，仅供复习参考。</p>${bad.length?'<h3>需要复习</h3>'+bad.map(q=>link(q.i)).join(''):''}${rest.length?'<h3>尚未完成</h3>'+rest.map(q=>link(q.i)).join(''):''}<div class="endline">${btn('p0','返回练习','primary')}</div>`)
+}
+const art=artwork();
+function render(){
+ save();document.documentElement.classList.toggle('dark',!!S.dark);
+ $('nav').innerHTML=nav.map((s,j)=>btn('p'+j,ic(ico[j])+s,page===j?'active':'')).join('');
+ $('#mode').innerHTML=btn('theme',ic(S.dark?'sun':'moon',20),'mode',title('切换明暗主题'));
+ $('#hero').innerHTML=art+'<h1>'+(page===0?'数值计算复习指南':page===4?'练习总结':nav[page])+'</h1><div class="facts">'+(page===0?ic('file',17)+'20 道习题<i></i>'+ic('layers',18)+'5 种题型<i></i>'+ic('target',18)+'100 分':page===1?'6 个专题　·　核心公式与例题':page===2?'集中重练还没掌握的题目':page===3?'随时回顾标记过的重点题目':'查看掌握情况和剩余练习')+'</div>';
+ $('main').className=['study','book','single','single','single'][page];
+ $('main').innerHTML=page===0?practice()+side():page===1?manual():page===4?report():collection();
+ $('footer').innerHTML='<span>'+(cache?'进度自动保存在本机浏览器':'浏览器存储不可用，进度仅在本次打开时保留')+'</span>'+btn('report','练习总结'+ic('arrow',16));
+ if($('#sim'))sim(4)
+}
+function go(p,i){
+ page=p;
+ if(i)S.pos=i;
+ open=!!S.done[S.pos];render();window.scrollTo(0,0)
+}
+document.addEventListener('input',e=>{
+ let t=e.target;
+ if(t.type==='range'){if(t.closest('.chart'))$('#plot').innerHTML=graph(18,+t.value);else sim(+t.value);return}
+ if(t.type==='checkbox'){S.checks??={};(S.checks[S.pos]??=[])[t.dataset.check]=t.checked;save();return}
+ if(t.matches('textarea'))S.answers[S.pos]=t.value;
+ if(t.hasAttribute('data-index'))(S.answers[S.pos]??=[])[+t.dataset.index]=t.value;
+ save()
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.hasAttribute('data-index'))$('[data-cmd=submit]')?.click()});
+document.addEventListener('click',async e=>{
+ let el=e.target.closest('[data-cmd]');if(!el)return;
+ let a=el.dataset.cmd,i=S.pos,q=Q[i],n=Number(a.slice(1));
+ if(/^r\d/.test(a)){S.pos=n;i=n;q=Q[i];a='redo'}
+ if(/^p\d/.test(a))return go(n);
+ if(/^q\d/.test(a))return go(0,n);
+ if(/^c\d/.test(a)){chapter=n;return go(1)}
+ if(/^a\d/.test(a)){S.answers[i]=n;render();return}
+ switch(a){
+ case 'star':S.stars[i]=!S.stars[i];render();break;
+ case 'theme':S.dark=!S.dark;save();document.documentElement.classList.toggle('dark',S.dark);el.innerHTML=ic(S.dark?'sun':'moon',20);break;
+ case 'prev':if(i>1)go(0,i-1);break;
+ case 'next':i<20?go(0,i+1):go(4);break;
+ case 'report':go(4);break;
+ case 'reset':if(confirm('确定清空全部答题记录、草稿和错题吗？收藏会保留。')){S.done={};S.checks={};S.answers={};S.wrong={};go(0,1)}break;
+ case 'redo':delete S.done[i];if(S.checks)delete S.checks[i];if(!subj(q))delete S.answers[i];go(0);break;
+ case 'toggle':open=!open;render();if(open)focusResult();break;
+ case 'pass':case 'fail':grade(a==='pass');break;
+ case 'submit':
+ if(!ready(q))return notify(q.options?'请先选择一个选项':'请填写所有答案');
+ if(!q.options&&q.a.some((v,j)=>!Number.isFinite(number(S.answers[i][j]))))return notify('请输入有效数值或分数，例如 1/3');
+ grade(q.options?S.answers[i]===q.a:q.a.every((v,j)=>Math.abs(number(v)-number(S.answers[i][j]))<(v.includes('/')?.000051:1e-10)));break;
+ case 'copy':try{await navigator.clipboard.writeText(q.code);notify('代码已复制')}catch{let r=document.createRange();r.selectNodeContents($('code'));getSelection().removeAllRanges();getSelection().addRange(r);notify('代码已选中，请手动复制')}break;
+ case 'download':let l=document.createElement('a');l.href=URL.createObjectURL(new Blob([q.code],{type:'text/plain'}));l.download='exercise_'+i+'.m';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),2000);break;
+ }
+})
+open=!!S.done[S.pos];render();</script></body></html>
